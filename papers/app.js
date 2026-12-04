@@ -18,7 +18,7 @@
     const [slug, tab] = raw.split('/');
     if (state.papers.some((p) => p.slug === slug)) {
       state.slug = slug;
-      state.tab = ['summary', 'transcript', 'pdf'].includes(tab) ? tab : 'summary';
+      state.tab = ['summary', 'transcript', 'pdf', 'demo'].includes(tab) ? tab : 'summary';
     }
   }
 
@@ -67,6 +67,9 @@
     if (state.tab === 'transcript') {
       return `<div class="panel" data-panel="transcript"><div class="doc transcript-doc">${p.transcript_html}</div><p class="doc-end">转写稿由 PDF 页面整理；公式与图表以原文为准。</p></div>`;
     }
+    if (state.tab === 'demo' && p.demo) {
+      return `<div class="panel demo-panel" data-panel="demo"><div class="pdf-hint"><span>交互演示 · 计算顺序与并行</span><a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">新标签页全屏打开 ${icon('arrow')}</a></div><iframe class="demo-frame" src="${esc(p.demo)}?embed=1" title="Wavefront × Diamond 交互演示" loading="lazy"></iframe></div>`;
+    }
     if (state.tab === 'pdf') {
       return `<div class="panel pdf-panel" data-panel="pdf"><div class="pdf-hint"><span>原始 PDF · ${esc(p.venue)}</span><a class="btn" href="${esc(p.pdf)}" target="_blank" rel="noopener">在新标签页打开 ${icon('pdf')}</a></div><iframe class="pdf-frame" src="${esc(p.pdf)}" title="${esc(p.title)} PDF" loading="lazy"></iframe></div>`;
     }
@@ -82,6 +85,8 @@
       ['transcript', '转写稿'],
       ['pdf', '原始 PDF'],
     ];
+    if (p.demo) tabs.push(['demo', '交互演示']);
+    if (state.tab === 'demo' && !p.demo) state.tab = 'summary';
     $('#workspace').innerHTML = `
       <header class="paper-hero">
         <div class="paper-kicker"><span>Paper ${esc(p.year)}</span><span class="sep"></span><span>${esc(p.venue)}</span></div>
@@ -93,14 +98,14 @@
         <div class="paper-tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
         <div class="paper-actions">
           <a class="btn primary" href="${esc(p.pdf)}" target="_blank" rel="noopener">原始 PDF ${icon('pdf')}</a>
-          <a class="btn" href="${esc(p.arxiv)}" target="_blank" rel="noopener">arXiv ${icon('arrow')}</a>
+          ${p.arxiv ? `<a class="btn" href="${esc(p.arxiv)}" target="_blank" rel="noopener">${p.arxiv.includes('doi.org') ? 'DOI' : 'arXiv'} ${icon('arrow')}</a>` : ''}
           <button class="btn" type="button" id="copyLink">复制链接 ${icon('link')}</button>
         </div>
       </header>
       <div class="reader">
         <div class="tabs" role="tablist" aria-label="论文视图">
           ${tabs.map(([key, label]) => `<button type="button" role="tab" data-tab="${key}" aria-selected="${state.tab === key}" class="${state.tab === key ? 'active' : ''}">${label}</button>`).join('')}
-          <span class="tab-note">${p.transcript_html.length > 50000 ? '长文 · 可用 Ctrl/⌘+F 检索章节标题' : ''}</span>
+          <span class="tab-note">${state.tab === 'transcript' && p.transcript_html.length > 50000 ? '长文 · 可用 Ctrl/⌘+F 检索章节标题' : ''}</span>
         </div>
         ${panelHtml(p)}
       </div>`;
@@ -114,7 +119,7 @@
   }
 
   function setTab(tab) {
-    if (!['summary', 'transcript', 'pdf'].includes(tab)) return;
+    if (!['summary', 'transcript', 'pdf', 'demo'].includes(tab)) return;
     state.tab = tab;
     document.querySelectorAll('.tabs [data-tab]').forEach((b) => {
       const on = b.dataset.tab === tab;

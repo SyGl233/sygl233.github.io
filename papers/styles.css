@@ -164,6 +164,8 @@ button, input { font: inherit; }
 
 .pdf-panel { padding-top: 20px; }
 .pdf-frame { width: 100%; height: min(78vh, 980px); border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; box-shadow: var(--shadow); }
+.demo-panel { padding-top: 20px; }
+.demo-frame { width: 100%; height: min(92vh, 770px); border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; box-shadow: var(--shadow); }
 .pdf-hint { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--muted); font-size: .76rem; }
 
 .paper-footer {

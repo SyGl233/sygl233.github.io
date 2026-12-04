@@ -13,7 +13,15 @@
     adjective: { zh: '形容词', en: 'adjective', es: 'adjetivo' },
     article: { zh: '冠词', en: 'article', es: 'artículo' },
     conjunction: { zh: '连词', en: 'conjunction', es: 'conjunción' },
-    verb: { zh: '动词', en: 'verb', es: 'verbo' }
+    verb: { zh: '动词', en: 'verb', es: 'verbo' },
+    adverb: { zh: '副词', en: 'adverb', es: 'adverbio' },
+    preposition: { zh: '介词', en: 'preposition', es: 'preposición' },
+    pronoun: { zh: '代词', en: 'pronoun', es: 'pronombre' },
+    numeral: { zh: '数词', en: 'numeral', es: 'numeral' },
+    particle: { zh: '语气词', en: 'particle', es: 'partícula' },
+    interjection: { zh: '感叹词', en: 'interjection', es: 'interjección' },
+    expression: { zh: '固定表达', en: 'expression', es: 'expresión' },
+    other: { zh: '其他', en: 'other', es: 'otro' }
   };
 
   var CASE_LABELS = {

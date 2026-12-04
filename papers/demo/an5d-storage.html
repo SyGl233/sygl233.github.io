@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AN5D · 寄存器与 shared 到底存了什么</title>
+<style>
+  :root{--ink:#18212e;--muted:#5c6a7d;--line:#dde4ee;--bg:#f7f9fc;--card:#fff;--brand:#1b64d8;--warm:#e07a1f;--reg:#1b64d8;--sh:#0f8a5f;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 46px}
+  .crumbs{font-size:13px;margin:0 0 10px}
+  a{color:var(--brand)}
+  h1{font-size:23px;margin:0 0 8px}
+  .lede{margin:0 0 16px;font-size:14px;color:#334155;max-width:960px}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(20,30,50,.04)}
+  .cols{display:grid;grid-template-columns:400px minmax(0,1fr);gap:14px}
+  @media (max-width:900px){.cols{grid-template-columns:1fr}}
+  .panel{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+  .panel h3{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+  canvas{display:block;width:100%;height:auto}
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 2px}
+  button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px;font-size:13.5px;cursor:pointer;font-family:inherit}
+  button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  label{font-size:13px;color:var(--muted);display:flex;gap:7px;align-items:center}
+  input[type=range]{width:130px}
+  table.reg{border-collapse:collapse;width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+  table.reg th,table.reg td{border:1px solid var(--line);padding:4px 6px;text-align:right}
+  table.reg th{background:#f8fafd;color:var(--muted);font-weight:500;font-size:11px}
+  table.reg td.lbl{text-align:left;color:var(--muted);background:#fcfdff}
+  table.reg tr.hl td{background:#eaf1ff}
+  table.reg td.use{outline:2px solid var(--reg);outline-offset:-2px;background:#dbe8ff;font-weight:700}
+  table.reg td.none{color:#c3ccd9}
+  .shgrid{display:flex;flex-direction:column;gap:3px}
+  .shrow{display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;font:12px ui-monospace,monospace}
+  .shrow .k{color:var(--muted);text-align:right}
+  .shbar{position:relative;background:#f2f6fb;border-radius:5px;padding:3px 8px}
+  .shbar.rd{background:#e2f6ec;outline:2px solid var(--sh);outline-offset:-2px;font-weight:700}
+  .shbar.wr{background:#eaf1ff}
+  .note{font-size:12.5px;color:#41506b;background:#f8fafd;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:10px}
+  .note b{color:var(--ink)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px;align-items:center}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .kv{font:12.5px ui-monospace,monospace;color:#334155}
+  body.embed .crumbs, body.embed h1, body.embed .lede{display:none}
+  body.embed .wrap{padding:10px 12px 16px;max-width:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="crumbs"><a href="/papers/">← 返回 Papers</a> · AN5D · 配套：<a href="/papers/demo/an5d-n5d.html">一维流水线</a> · <a href="/papers/demo/an5d-3d.html">三维时空</a></p>
+  <h1>寄存器与 shared 到底存了什么</h1>
+  <p class="lede">
+    小网格 10×6、<i>b</i><sub>T</sub>=3、<code>rad</code>=1，页面里跑了一个真实的模拟器，下面所有数字都是算出来的。
+    左边是 <code>x</code>–<code>y</code> 平面上的推进；右上是<b>寄存器窗口</b>（线程私有，负责 <code>x</code> 方向的邻居）；
+    右下是 <b>shared 平面</b>（块内共享，负责 <code>y</code> 方向的邻居）。拖动滑块可以逐步看。
+  </p>
+
+  <div class="controls">
+    <button type="button" class="primary" id="play">▶ 播放</button>
+    <button type="button" id="step">单步 →</button>
+    <button type="button" id="reset">重置</button>
+    <label>线程 y <input type="range" id="y" min="0" max="5" step="1" value="2"><span class="kv" id="yv">2</span></label>
+    <label>步 s <input type="range" id="s" min="0" max="1" step="1" value="0"><span class="kv" id="sv">0</span></label>
+    <label>计算阶段 t <input type="range" id="tf" min="1" max="2" step="1" value="2"><span class="kv" id="tfv">2</span></label>
+  </div>
+
+  <div class="cols" style="margin-top:12px">
+    <div class="panel">
+      <h3>x–y 平面：当前这一步算了哪些格点</h3>
+      <canvas id="cvxy" width="380" height="260"></canvas>
+      <h3 style="margin-top:12px">y–t 梯形：每个时间层的合法区域</h3>
+      <canvas id="cvyt" width="380" height="190"></canvas>
+      <div class="legend">
+        <span><i style="background:#dbe8ff;outline:1px solid #1b64d8"></i>当前步</span>
+        <span><i style="background:#1b64d8"></i>已算（颜色=时间步）</span>
+        <span><i style="background:#eef2f8"></i>未算</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h3>寄存器 win[t][*]（线程 y = <span id="ty">2</span>，每行是该时间层最近 3 个 x）</h3>
+        <div id="regbox"></div>
+        <p class="kv" style="margin:6px 0 0;color:#7b8798">p = 该时间层这一步所在的 x；窗口就是它最近算过的 3 个位置。</p>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <h3>shared：平面 <span class="kv" id="tgt">t=1 @ x=6</span>（供上一条流读 y 邻居）</h3>
+        <div id="shbox"></div>
+      </div>
+      <div class="note" id="explain"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const NX = 10, NY = 6, BT = 3, RAD = 1;
+  const W0 = 0.5, W1 = 0.125;
+
+  const init = (x, y) =>
+    Math.round((0.6 * Math.sin(0.7 * x) * Math.cos(0.5 * y) + 0.3 * Math.cos(0.3 * (x + 2 * y))) * 1000) / 1000;
+
+  // ---------- 模拟器：错位流水，bT 条流，每条流落后 rad 个 x ----------
+  // val[t][y][x]：时间层 t 在 (x,y) 的值；t=0 是初始输入
+  const val = [];
+  for (let t = 0; t < BT; ++t) {
+    val.push([]);
+    for (let y = 0; y < NY; ++y) val[t].push(new Array(NX).fill(null));
+  }
+  for (let y = 0; y < NY; ++y) for (let x = 0; x < NX; ++x) val[0][y][x] = init(x, y);
+
+  // birth[t][y][x]：该格点在第几步被算出（t=0 是初始输入，记 0）
+  const birth = [];
+  for (let t = 0; t < BT; ++t) {
+    birth.push([]);
+    for (let y = 0; y < NY; ++y) birth[t].push(new Array(NX).fill(t === 0 ? 0 : -1));
+  }
+
+  const SMAX = (NX - 1) + (BT - 1) * RAD;
+  const steps = [];      // 每步算了哪些格点
+  for (let s = 0; s <= SMAX; ++s) {
+    const cells = [];
+    for (let t = 1; t < BT; ++t) {
+      const xt = s - t * RAD;              // 流 t 这一步负责的 x
+      if (xt < 0 || xt >= NX) continue;
+      for (let y = 0; y < NY; ++y) {
+        const c = val[t - 1][y][xt];
+        const xm = xt - 1 >= 0 ? val[t - 1][y][xt - 1] : 0;
+        const xp = xt + 1 < NX ? val[t - 1][y][xt + 1] : 0;
+        const ym = y - 1 >= 0 ? val[t - 1][y - 1][xt] : 0;
+        const yp = y + 1 < NY ? val[t - 1][y + 1][xt] : 0;
+        val[t][y][xt] = Math.round((W0 * c + W1 * (xm + xp + ym + yp)) * 1000) / 1000;
+        birth[t][y][xt] = s;
+        cells.push({ t, y, x: xt, c, xm, xp, ym, yp });
+      }
+    }
+    steps.push(cells);
+  }
+
+  // ---------- 状态 ----------
+  let s = 0, ty = 2, tF = BT - 1, playing = false, timer = null;
+  const $ = (id) => document.getElementById(id);
+  const fmt = (v) => (v === null || v === undefined ? '—' : v.toFixed(3));
+  const xOf = (t) => s - t * RAD;     // 流 t 当前所在的 x
+
+  document.getElementById('s').max = SMAX;
+
+  // ---------- 左：x–y 平面 ----------
+  const cvxy = $('cvxy'), cxy = cvxy.getContext('2d');
+  function drawXY() {
+    const w = cvxy.width, h = cvxy.height;
+    cxy.clearRect(0, 0, w, h);
+    const pad = 26, cw = (w - pad * 2) / NX, ch = (h - pad * 2) / NY;
+    const front = new Map();
+    for (const c of steps[s]) front.set(c.x + ',' + c.y, c.t);
+
+    for (let x = 0; x < NX; ++x) {
+      for (let y = 0; y < NY; ++y) {
+        const px = pad + x * cw, py = pad + y * ch;
+        const isFront = front.has(x + ',' + y);
+        // 该格点最高已算到哪一层
+        let top = -1;
+        for (let t = 0; t < BT; ++t) if (birth[t][y][x] >= 0 && birth[t][y][x] <= s) top = t;
+        let fill = '#f6f8fc';
+        if (top > 0) fill = 'hsl(' + (212 - (180 / Math.max(1, BT - 1)) * top) + ',58%,76%)';
+        else if (top === 0) fill = '#e4ebf7';
+        cxy.fillStyle = fill;
+        cxy.fillRect(px + 1, py + 1, cw - 2, ch - 2);
+        cxy.strokeStyle = '#e6ecf5'; cxy.lineWidth = 1;
+        cxy.strokeRect(px + 1, py + 1, cw - 2, ch - 2);
+        if (y === ty) { cxy.strokeStyle = '#c2d1e6'; cxy.strokeRect(px + 1, py + 1, cw - 2, ch - 2); }
+        if (isFront) {
+          cxy.strokeStyle = '#1b64d8'; cxy.lineWidth = 2.2;
+          cxy.strokeRect(px + 2, py + 2, cw - 4, ch - 4);
+          cxy.fillStyle = '#0b2f66'; cxy.font = 'bold 10px ui-monospace,monospace';
+          cxy.fillText('t' + front.get(x + ',' + y), px + cw / 2 - 8, py + ch / 2 + 4);
+        }
+      }
+    }
+    // 坐标标注
+    cxy.fillStyle = '#7b8798'; cxy.font = '11px ui-monospace,monospace';
+    for (let x = 0; x < NX; x += 2) cxy.fillText(String(x), pad + x * cw + cw / 2 - 4, h - 8);
+    for (let y = 0; y < NY; y += 2) cxy.fillText(String(y), 8, pad + y * ch + ch / 2 + 4);
+    cxy.fillText('x →', w - 30, h - 8);
+    cxy.fillText('y', 8, 16);
+  }
+
+  // ---------- 左：y–t 梯形 ----------
+  const cvyt = $('cvyt'), cyt = cvyt.getContext('2d');
+  function drawYT() {
+    const w = cvyt.width, h = cvyt.height;
+    cyt.clearRect(0, 0, w, h);
+    const padL = 34, padB = 26, padT = 14, padR = 12;
+    const gw = w - padL - padR, gh = h - padT - padB;
+    const sx = gw / NY, sy = gh / BT;
+
+    // 网格
+    cyt.strokeStyle = '#eef2f8';
+    for (let y = 0; y <= NY; ++y) { cyt.beginPath(); cyt.moveTo(padL + y * sx, padT); cyt.lineTo(padL + y * sx, h - padB); cyt.stroke(); }
+    for (let t = 0; t < BT; ++t) { cyt.beginPath(); cyt.moveTo(padL, padT + t * sy); cyt.lineTo(w - padR, padT + t * sy); cyt.stroke(); }
+
+    // 每层合法区域 [t*rad, NY - t*rad)
+    for (let t = 0; t < BT; ++t) {
+      const lo = t * RAD, hi = NY - t * RAD;
+      for (let y = lo; y < hi; ++y) {
+        cyt.fillStyle = 'hsl(' + (212 - (180 / Math.max(1, BT - 1)) * t) + ',58%,80%)';
+        cyt.fillRect(padL + y * sx + 1, padT + t * sy + 1, sx - 2, sy - 2);
+      }
+      cyt.strokeStyle = 'rgba(27,100,216,.25)';
+      cyt.beginPath();
+      cyt.moveTo(padL + lo * sx, padT + t * sy);
+      cyt.lineTo(padL + hi * sx, padT + t * sy);
+      cyt.stroke();
+    }
+
+    // 梯形外框
+    cyt.strokeStyle = '#1b64d8'; cyt.lineWidth = 1.6;
+    cyt.beginPath();
+    cyt.moveTo(padL, padT);
+    cyt.lineTo(padL + NY * sx, padT);
+    cyt.lineTo(padL + (NY - (BT - 1) * RAD) * sx, padT + (BT - 1) * sy);
+    cyt.lineTo(padL + (BT - 1) * RAD * sx, padT + (BT - 1) * sy);
+    cyt.closePath();
+    cyt.stroke();
+
+    // 选中的线程 y 画一条竖线；本步算到的 (y, t) 画圆点
+    cyt.strokeStyle = 'rgba(11,47,102,.35)'; cyt.setLineDash([4, 4]); cyt.lineWidth = 1;
+    cyt.beginPath();
+    cyt.moveTo(padL + (ty + 0.5) * sx, padT);
+    cyt.lineTo(padL + (ty + 0.5) * sx, h - padB);
+    cyt.stroke();
+    cyt.setLineDash([]);
+
+    for (const c of steps[s]) {
+      if (c.y !== ty) continue;
+      cyt.fillStyle = '#0b2f66';
+      cyt.beginPath();
+      cyt.arc(padL + (ty + 0.5) * sx, padT + (c.t + 0.5) * sy, 4, 0, Math.PI * 2);
+      cyt.fill();
+    }
+
+    cyt.fillStyle = '#7b8798'; cyt.font = '11px ui-monospace,monospace';
+    for (let y = 0; y <= NY; y += 2) cyt.fillText(String(y), padL + y * sx - 3, h - 10);
+    for (let t = 0; t < BT; ++t) cyt.fillText('t' + t, 6, padT + t * sy + sy / 2 + 4);
+    cyt.fillText('y →', w - 32, h - 10);
+  }
+
+  // ---------- 右：寄存器 ----------
+  function drawReg() {
+    const rows = [];
+    const xF = xOf(tF);
+    const focus = xF >= 0 && xF < NX ? xF : null;
+
+    let html = '<table class="reg"><tr><th></th><th>x=p-2</th><th>x=p-1</th><th>x=p</th><th>p</th></tr>';
+    for (let t = 0; t < BT; ++t) {
+      const p = xOf(t);
+      const cols = [p - 2, p - 1, p];
+      const isSrc = (t === tF - 1);
+      html += '<tr' + (isSrc ? ' class="hl"' : '') + '><td class="lbl">t=' + t + '</td>';
+      for (const c of cols) {
+        const v = (c >= 0 && c < NX && birth[t][ty][c] >= 0 && birth[t][ty][c] <= s) ? val[t][ty][c] : null;
+        const used = isSrc && focus !== null && (c === focus - 1 || c === focus || c === focus + 1);
+        html += '<td class="' + (v === null ? 'none' : '') + (used ? ' use' : '') + '">' + fmt(v) + '</td>';
+      }
+      html += '<td class="lbl">p=' + (p >= 0 && p < NX ? p : '—') + '</td></tr>';
+    }
+    html += '</table>';
+    $('regbox').innerHTML = html;
+  }
+
+  // ---------- 右：shared ----------
+  function drawSh() {
+    const xF = xOf(tF);
+    const src = tF - 1;
+    const xs = xF;                    // 流 t-1 在上一代写下的位置 = xF
+    let html = '';
+    for (let y = 0; y < NY; ++y) {
+      const v = (xs >= 0 && xs < NX && birth[src][y][xs] >= 0 && birth[src][y][xs] <= s) ? val[src][y][xs] : null;
+      const used = (y === ty - 1 || y === ty + 1);
+      const isMe = (y === ty);
+      html += '<div class="shrow"><span class="k">y=' + y + '</span>' +
+        '<span class="shbar ' + (used ? 'rd' : (isMe ? 'wr' : '')) + '">' + fmt(v) + '</span></div>';
+    }
+    $('shbox').innerHTML = html;
+    $('tgt').textContent = 't=' + src + ' @ x=' + (xs >= 0 && xs < NX ? xs : '—') +
+      (src === 0 ? '（初始输入）' : '');
+  }
+
+  // ---------- 说明 ----------
+  function drawExplain() {
+    const xF = xOf(tF);
+    const ok = xF >= 0 && xF < NX;
+    $('explain').innerHTML = ok
+      ? '正在算 <b>(x=' + xF + ', y=' + ty + ', t=' + tF + ')</b>：' +
+        '中心与 <b>x±1</b> 三个值来自 <b style="color:#1b64d8">寄存器行 t=' + (tF - 1) + '</b>（线程私有）；' +
+        '<b>y±1</b> 两个值来自 <b style="color:#0f8a5f">shared</b> 里流 t=' + (tF - 1) + ' 在 x=' + xF + ' 写下的平面。' +
+        '算完写进寄存器行 t=' + tF + '，并写进 shared 供下一条流使用。' +
+        (tF === 1 ? '<br><b>特别地：</b>t=0 的这批值不是算出来的，是初始输入（kernel 之前由 host 拷入 global）；所以 t=1 读的是“输入”而不是“上一步的结果”。' : '')
+      : '这一步没有可算的格点（波前已越过边界）。';
+  }
+
+  function render() {
+    $('yv').textContent = ty;
+    $('sv').textContent = s;
+    $('ty').textContent = ty;
+    $('tfv').textContent = tF;
+    document.getElementById('s').value = String(s);
+    drawXY(); drawYT(); drawReg(); drawSh(); drawExplain();
+  }
+
+  // ---------- 控制 ----------
+  const stop = () => { playing = false; if (timer) clearInterval(timer); timer = null; $('play').textContent = '▶ 播放'; };
+  $('play').onclick = () => {
+    if (playing) { stop(); return; }
+    playing = true; $('play').textContent = '⏸ 暂停';
+    timer = setInterval(() => { s = s >= SMAX ? 0 : s + 1; render(); }, 700);
+  };
+  $('step').onclick = () => { stop(); s = Math.min(SMAX, s + 1); render(); };
+  $('reset').onclick = () => { stop(); s = 0; render(); };
+  $('y').oninput = (e) => { ty = Number(e.target.value); render(); };
+  $('s').oninput = (e) => { stop(); s = Number(e.target.value); render(); };
+  $('tf').oninput = (e) => { tF = Number(e.target.value); render(); };
+
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('embed')) document.body.classList.add('embed');
+  if (qs.get('embed')) document.body.classList.add('embed');
+  if (qs.get('s')) s = Math.min(SMAX, Math.max(0, Number(qs.get('s'))));
+  if (qs.get('y')) ty = Math.min(NY - 1, Math.max(0, Number(qs.get('y'))));
+  document.getElementById('y').value = String(ty);
+  document.getElementById('tf').max = String(BT - 1);
+  if (qs.get('t')) tF = Math.min(BT - 1, Math.max(1, Number(qs.get('t'))));
+  document.getElementById('tf').value = String(tF);
+  render();
+})();
+</script>
+</body>
+</html>

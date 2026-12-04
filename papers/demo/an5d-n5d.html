@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AN5D · N.5D 错位流水线演示 · Papers</title>
+<style>
+  :root{
+    --ink:#18212e; --muted:#5c6a7d; --line:#dde4ee; --bg:#f7f9fc; --card:#fff;
+    --brand:#1b64d8; --brand-soft:#dbe8ff; --warm:#e07a1f; --ok:#16794a; --bad:#b4232a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--brand)}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+  .crumbs{font-size:13px;margin:0 0 12px}
+  h1{font-size:25px;line-height:1.3;margin:0 0 10px;letter-spacing:.2px}
+  .lede{margin:0 0 20px;color:#334155;font-size:15px;max-width:920px}
+  .lede b{color:var(--ink)}
+  .modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .modes button{
+    border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px;
+    padding:8px 15px; font-size:14px; cursor:pointer; font-family:inherit;
+  }
+  .modes button[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+  @media (max-width:920px){.grid2{grid-template-columns:minmax(0,1fr)}}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 6px;box-shadow:0 1px 2px rgba(20,30,50,.04)}
+  .caption{font-size:13.5px;color:#334155;padding:2px 4px 10px;min-height:64px}
+  .caption b{color:var(--ink)}
+  canvas{display:block;width:100%;max-width:100%;height:auto}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px}
+  .stat{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px dashed #eef2f7}
+  .stat:last-of-type{border-bottom:none}
+  .stat span:first-child{color:var(--muted)}
+  .stat span:last-child{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+  .note{font-size:13px;color:#334155;margin:12px 0 0;border-top:1px solid #eef2f7;padding-top:12px}
+  .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 0}
+  .controls button{
+    border:1px solid var(--line); background:#fff; border-radius:9px; padding:8px 14px;
+    font-size:14px; cursor:pointer; font-family:inherit;
+  }
+  .controls button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .controls label{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .controls input[type=range]{width:130px}
+  .controls output{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;min-width:2.2em;text-align:right}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px;align-items:center}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .strip{display:inline-flex;height:11px;border-radius:3px;overflow:hidden;width:120px}
+  footer{margin-top:24px;font-size:12.5px;color:var(--muted)}
+  .read{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+  .read h2{font-size:15px;margin:0 0 8px}
+  .read ol{margin:0;padding-left:1.4em;font-size:13.5px;color:#334155}
+  .read li{margin:.35em 0}
+  .read b{color:var(--ink)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:#eef2f8;padding:1px 5px;border-radius:4px}
+  body.embed .crumbs, body.embed h1, body.embed .lede, body.embed footer{display:none}
+  body.embed .wrap{padding:14px 16px 24px;max-width:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="crumbs"><a href="/papers/">← 返回 Papers</a> · 配套：AN5D · 另见：<a href="/papers/demo/an5d-3d.html">三维时空</a> · <a href="/papers/demo/an5d-storage.html">存储视图</a></p>
+  <h1>AN5D 的 N.5D 流水线：b<sub>T</sub> 条流错开在流式维上</h1>
+  <p class="lede">
+    横轴是流式维 <code>z</code>（子平面），纵轴是时间块内的第 <code>t</code> 步。每个方块是一次"子平面 z、第 t 步"的更新，
+    颜色表示它属于哪条流。<b>同一列（同一子平面）上只算一个时间步</b>——因为 (z, t) 需要 (z ± rad, t−1)，
+    而 z+rad 的 t−1 步还没算。所以 b<sub>T</sub> 条流在 z 上互相错开，窗口里同时驻留 <b>b<sub>T</sub> + 2·rad</b> 个子平面。
+  </p>
+
+  <div class="grid2">
+    <div>
+      <div class="stage">
+        <div class="caption" id="caption">—</div>
+        <canvas id="cv" width="760" height="520" aria-label="N.5D 流水线演示"></canvas>
+      </div>
+      <div class="controls">
+        <button type="button" class="primary" id="play">▶ 播放</button>
+        <button type="button" id="step">单步 →</button>
+        <button type="button" id="reset">重置</button>
+        <label>时间块 b<sub>T</sub> <input type="range" id="bt" min="1" max="10" step="1" value="4"><output id="btv">4</output></label>
+        <label>半径 rad <input type="range" id="rad" min="1" max="4" step="1" value="1"><output id="radv">1</output></label>
+        <label>速度 <input type="range" id="speed" min="120" max="900" step="30" value="420"></label>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <aside class="panel">
+      <div class="stat"><span>波前步 p</span><span id="s1">—</span></div>
+      <div class="stat"><span>窗口内子平面</span><span id="s2">—</span></div>
+      <div class="stat"><span>寄存器/线程（float）</span><span id="s3">—</span></div>
+      <div class="stat"><span>寄存器/线程（double）</span><span id="s4">—</span></div>
+      <div class="stat"><span>tile halo 冗余</span><span id="s5">—</span></div>
+      <div class="stat"><span>流式切段冗余</span><span id="s6">—</span></div>
+      <p class="note" id="note"></p>
+    </aside>
+  </div>
+
+  <section class="read">
+    <h2>怎么读这张图</h2>
+    <ol>
+      <li><b>每一列（一个子平面）只有一格被算</b>——这就是"错位"：第 t 步要读 z±rad 上第 t−1 步的结果，而那时它还没算，所以不能在同一列把 b_T 步做完。</li>
+      <li><b>同色格子沿对角线排开</b>：颜色代表流（时间步），对角线代表"同一条流连续扫过的子平面"。</li>
+      <li><b>橙色虚线框是窗口</b>：宽 b<sub>T</sub>+2·rad，右端是即将进来的 halo，左端出去后变浅（已驱逐）。</li>
+      <li><b>滑块看取舍</b>：b<sub>T</sub> 变大 → 窗口、寄存器、冗余同时上涨；rad 变大 → 窗口和冗余涨得更快，tile 的 halo 吃掉更多有效区。</li>
+    </ol>
+  </section>
+
+  <footer>
+    示意图：14 个子平面，b<sub>T</sub> 与 rad 可调；halo 冗余按 2D、b<sub>S</sub>=32、Sconf 参数估算，仅作量级示意。
+    寄存器公式取自论文 §6.3 的剪枝规则，流式切段冗余取自 §4.2.3 的 <code>2·Σ rad(b_T−T) = rad·b_T(b_T+1)</code>。
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+
+  const Z = 14;          // 流式维子平面数
+  const BS = 32;         // 2D tile 边长（Sconf），用于估值
+
+  let bT = 4;
+  let rad = 1;
+  let cur = 0;           // 当前波前步 p
+  let playing = false;
+  let speedMs = 420;
+  let acc = 0, lastTs = 0;
+
+  const maxP = () => Z - 1 + bT - 1;
+
+  /* ---------- 颜色 ---------- */
+  function streamColor(k) {
+    const hue = 212 - (212 / Math.max(1, bT)) * k;
+    return 'hsl(' + hue + ', 62%, 52%)';
+  }
+  function streamColorSoft(k) {
+    const hue = 212 - (212 / Math.max(1, bT)) * k;
+    return 'hsl(' + hue + ', 62%, 88%)';
+  }
+
+  /* ---------- 视图 ---------- */
+  let view = { cx: 30, ox: 80, oy: 470 };
+
+  function setView() {
+    const cx = Math.max(14, Math.min(46, (W - 170) / Z));
+    const h = Math.round(120 + bT * cx + 56);
+    if (cv.height !== h) cv.height = h;
+    const HH = cv.height;
+    view = { cx, ox: Math.round((W - Z * cx) / 2), oy: HH - 56 };
+  }
+  const px = (z) => view.ox + z * view.cx;
+  const py = (t) => view.oy - (t + 1) * view.cx;
+
+  /* ---------- 绘制 ---------- */
+  function draw() {
+    setView();
+    ctx.clearRect(0, 0, W, cv.height);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, W, cv.height);
+
+    const p = Math.min(cur, maxP());
+    const loWin = p - (bT - 1) - rad;   // 窗口左边界（子平面）
+    const hiWin = p + rad;              // 右边界
+    const c = view.cx, pad = Math.max(1, c * 0.06);
+
+    for (let t = 0; t < bT; t++) {
+      for (let z = 0; z < Z; z++) {
+        const step = z + t;
+        const x = px(z), y = py(t);
+        const done = step <= p;
+        const isCur = step === p;
+        const inWin = z >= loWin && z <= hiWin;
+
+        if (!done) {
+          ctx.strokeStyle = '#eef2f8';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + pad, y + pad, c - 2 * pad, c - 2 * pad);
+          continue;
+        }
+        const fill = inWin ? streamColor(t) : streamColorSoft(t);
+        ctx.fillStyle = fill;
+        ctx.fillRect(x + pad, y + pad, c - 2 * pad, c - 2 * pad);
+        if (!inWin) {
+          ctx.strokeStyle = '#c9d3e2';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + pad, y + pad, c - 2 * pad, c - 2 * pad);
+        }
+        if (isCur) {
+          ctx.strokeStyle = '#0b2f66';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + pad, y + pad, c - 2 * pad, c - 2 * pad);
+        }
+      }
+    }
+
+    // 窗口框
+    const wx0 = px(Math.max(0, loWin)) - 6;
+    const wx1 = px(Math.min(Z - 1, hiWin)) + c + 6;
+    const wy0 = py(bT - 1) - 6;
+    const wy1 = py(0) + c + 6;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = '#e07a1f';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(wx0 - 10, wy0 - 10, wx1 - wx0 + 20, wy1 - wy0 + 20);
+    ctx.setLineDash([]);
+
+    // 标注
+    ctx.fillStyle = '#66748a';
+    ctx.font = '11.5px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    for (let z = 0; z < Z; z += 4) ctx.fillText('z=' + z, px(z) + c / 2, py(0) + c + 16);
+    ctx.textAlign = 'right';
+    for (let t = 0; t < bT; t++) ctx.fillText('t=' + t, px(0) - 8, py(t) + c / 2 + 4);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#e07a1f';
+    ctx.fillText('窗口 ' + (bT + 2 * rad) + ' 个平面', wx0 - 10, wy0 - 18);
+
+    updatePanel(p, loWin, hiWin);
+  }
+
+  /* ---------- 面板 ---------- */
+  function updatePanel(p, loWin, hiWin) {
+    const win = bT + 2 * rad;
+    const rs = bT * (2 * rad + 1) + bT + 20;
+    const rd = 2 * bT * (2 * rad + 1) + bT + 30;
+    const rawUseful = BS - 2 * bT * rad;
+    const useful = Math.max(0, rawUseful);
+    const feasible = rawUseful > 0;
+    const tileRed = feasible ? 1 - Math.pow(useful / BS, 2) : 1;
+    const streamRed = rad * bT * (bT + 1);
+
+    document.getElementById('s1').textContent = p + ' / ' + maxP();
+    document.getElementById('s2').textContent = win + ' 个';
+    document.getElementById('s3').textContent = rs + ' 个';
+    document.getElementById('s4').textContent = rd + ' 个';
+    document.getElementById('s5').textContent = feasible ? (tileRed * 100).toFixed(1) + '%' : '不可行';
+    document.getElementById('s6').textContent = streamRed + ' 个子平面';
+
+    const streams = [];
+    for (let k = 0; k < bT; k++) {
+      const z = p - k;
+      if (z >= 0 && z < Z) streams.push('t=' + k + '→z=' + z);
+    }
+    document.getElementById('caption').innerHTML =
+      '<b>波前 p = ' + p + '</b>：本轮同时推进 <b>' + bT + '</b> 条流（' + streams.join('，') + '），' +
+      '但它们落在<b>不同子平面</b>上；窗口覆盖 z ∈ [' + Math.max(0, loWin) + ', ' + Math.min(Z - 1, hiWin) + ']，' +
+      '共 <b>' + win + '</b> 个（含左右各 ' + rad + ' 个 halo 平面，右端还没算、靠预取先进来）。';
+
+    const usefulPct = feasible ? (useful / BS * 100).toFixed(0) : '0';
+    document.getElementById('note').innerHTML =
+      '<b>窗口 = ' + bT + ' + 2×' + rad + ' = ' + win + ' 个平面</b>（与论文 Fig. 1 的 b<sub>T</sub>=3、rad=1 → 5 个一致）。' +
+      (feasible
+        ? 'halo 让每维只剩 ' + useful + '/' + BS + '（' + usefulPct + '%）的有效宽度，所以冗余 ' + (tileRed * 100).toFixed(1) + '%；' +
+          (tileRed > 0.5 ? '<b>此时 b_T 已经偏大</b>。' : '')
+        : '<b>不可行</b>：b<sub>T</sub>·rad 已经把整个 tile（' + BS + ' 格）吃光，块内没有有效计算区——要么减小 b<sub>T</sub>/rad，要么换更大的 b<sub>S</sub>。') +
+      ' 流式维若再切段，段间还要重叠 ' + streamRed + ' 个子平面。';
+  }
+
+  /* ---------- 图例 ---------- */
+  function updateLegend() {
+    const el = document.getElementById('legend');
+    const stops = [];
+    for (let k = 0; k < bT; k++) stops.push(streamColor(k) + ' ' + (100 * k / Math.max(1, bT)) + '%');
+    el.innerHTML =
+      '<span>流颜色（t=0 → t=b_T-1）：<span class="strip" style="background:linear-gradient(90deg,' + stops.join(',') + ')"></span></span>' +
+      '<span><i style="background:#e07a1f"></i>窗口（在飞）</span>' +
+      '<span><i style="background:#c9d3e2"></i>已驱逐</span>' +
+      '<span><i style="background:#fff;border:1px solid #eef2f8"></i>未计算</span>';
+  }
+
+  /* ---------- 控制 ---------- */
+  function maxStep() { return maxP(); }
+
+  function nextStep() {
+    if (cur >= maxStep()) { playing = false; syncPlay(); return; }
+    cur += 1;
+  }
+  function syncPlay() {
+    document.getElementById('play').textContent = playing ? '⏸ 暂停' : '▶ 播放';
+  }
+  function reset() { cur = 0; playing = false; syncPlay(); draw(); }
+
+  document.getElementById('play').addEventListener('click', () => {
+    if (cur >= maxStep()) cur = 0;
+    playing = !playing; syncPlay();
+  });
+  document.getElementById('step').addEventListener('click', () => { nextStep(); draw(); });
+  document.getElementById('reset').addEventListener('click', reset);
+  document.getElementById('speed').addEventListener('input', (e) => { speedMs = Number(e.target.value); });
+  document.getElementById('bt').addEventListener('input', (e) => {
+    bT = Number(e.target.value);
+    document.getElementById('btv').textContent = bT;
+    cur = Math.min(cur, maxP());
+    updateLegend(); draw();
+  });
+  document.getElementById('rad').addEventListener('input', (e) => {
+    rad = Number(e.target.value);
+    document.getElementById('radv').textContent = rad;
+    draw();
+  });
+
+  function loop(ts) {
+    if (playing) {
+      if (!lastTs) lastTs = ts;
+      acc += ts - lastTs; lastTs = ts;
+      if (acc >= speedMs) { acc = 0; nextStep(); }
+    } else { lastTs = ts; }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- 初始化 ---------- */
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('embed')) document.body.classList.add('embed');
+  const btq = Number(qs.get('bt')), radq = Number(qs.get('rad'));
+  if (btq >= 1 && btq <= 10) bT = btq;
+  if (radq >= 1 && radq <= 4) rad = radq;
+  document.getElementById('bt').value = String(bT);
+  document.getElementById('rad').value = String(rad);
+  document.getElementById('btv').textContent = bT;
+  document.getElementById('radv').textContent = rad;
+  if (qs.get('s')) cur = Math.min(Number(qs.get('s')) || 0, maxP());
+  else cur = Math.min(3, maxP());
+
+  updateLegend(); syncPlay(); draw();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

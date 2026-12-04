@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wavefront × Diamond 交互演示 · Papers</title>
+<style>
+  :root{
+    --ink:#18212e; --muted:#5c6a7d; --line:#dde4ee; --bg:#f7f9fc; --card:#fff;
+    --brand:#1b64d8; --brand-soft:#dbe8ff; --warm:#e07a1f; --ok:#16794a; --bad:#b4232a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--brand)}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+  .crumbs{font-size:13px;margin:0 0 12px}
+  h1{font-size:25px;line-height:1.3;margin:0 0 10px;letter-spacing:.2px}
+  .lede{margin:0 0 20px;color:#334155;font-size:15px;max-width:900px}
+  .lede b{color:var(--ink)}
+  .modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .modes button{
+    border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px;
+    padding:8px 15px; font-size:14px; cursor:pointer; font-family:inherit;
+  }
+  .modes button[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+  @media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 6px;box-shadow:0 1px 2px rgba(20,30,50,.04)}
+  .caption{font-size:13.5px;color:#334155;padding:2px 4px 10px;min-height:44px}
+  .caption b{color:var(--ink)}
+  canvas{display:block;width:100%;max-width:100%;height:auto}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px}
+  .stat{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px dashed #eef2f7}
+  .stat:last-of-type{border-bottom:none}
+  .stat span:first-child{color:var(--muted)}
+  .stat span:last-child{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+  .badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+  .badge.ok{background:#e6f6ec;color:var(--ok)}
+  .badge.bad{background:#fdeaea;color:var(--bad)}
+  .badge.mid{background:#eef2f8;color:#42536a}
+  .note{font-size:13px;color:#334155;margin:12px 0 0;border-top:1px solid #eef2f7;padding-top:12px}
+  .note b{color:var(--ink)}
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0}
+  .controls button{
+    border:1px solid var(--line); background:#fff; border-radius:9px; padding:8px 14px;
+    font-size:14px; cursor:pointer; font-family:inherit;
+  }
+  .controls button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .controls label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+  .controls select,.controls input[type=range]{font-family:inherit;font-size:13px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{border:0;border-radius:0;padding:8px 14px}
+  .seg button[aria-pressed="true"]{background:var(--brand-soft);color:#0f3f8f;font-weight:600}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  footer{margin-top:24px;font-size:12.5px;color:var(--muted)}
+  body.embed .crumbs, body.embed h1, body.embed .lede, body.embed footer{display:none}
+  body.embed .wrap{padding:14px 16px 24px;max-width:none}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:#eef2f8;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="crumbs"><a href="/papers/">← 返回 Papers</a> · 配套：Multicore-Optimized Wavefront Diamond Blocking</p>
+  <h1>Wavefront × Diamond 分块：计算顺序与并行从哪来</h1>
+  <p class="lede">
+    一句话：<b>波前决定“按什么顺序算”</b>——沿斜线走，依赖永远落在已算的一侧；
+    <b>菱形决定“把哪些格点打包成一个任务”</b>——由此同时得到三件事：哪些任务能并行（同一层菱形互不依赖）、任务间的依赖图、一个任务要占多少 cache。
+    并行有两个来源：<b>任务之间</b>（同层菱形数）与 <b>任务内部</b>（一个菱形里多条 frontline 分给多个线程，即 1WD/2WD/5WD）。
+  </p>
+
+  <nav class="modes" role="tablist" aria-label="演示模式">
+    <button type="button" role="tab" data-mode="1" aria-selected="true">① 计算顺序：朴素 vs 波前</button>
+    <button type="button" role="tab" data-mode="2" aria-selected="false">② 菱形分块：依赖与并行</button>
+    <button type="button" role="tab" data-mode="3" aria-selected="false">③ 线程组：1WD / 2WD / 5WD</button>
+  </nav>
+
+  <div class="grid">
+    <div>
+      <div class="stage">
+        <div class="caption" id="caption">—</div>
+        <canvas id="cv" width="700" height="560" aria-label="空间-时间网格演示"></canvas>
+      </div>
+      <div class="controls">
+        <button type="button" class="primary" id="play">▶ 播放</button>
+        <button type="button" id="step">单步 →</button>
+        <button type="button" id="reset">重置</button>
+        <label>速度 <input type="range" id="speed" min="120" max="900" step="30" value="460"></label>
+        <label>半径 R
+          <select id="R"><option value="1">1（3/7 点）</option><option value="2">2</option></select>
+        </label>
+        <label>菱形宽 S
+          <select id="S"><option value="4" selected>4</option><option value="6">6</option><option value="10">10</option><option value="14">14</option></select>
+        </label>
+        <span class="seg" id="orderSeg" role="group" aria-label="顺序类型">
+          <button type="button" data-order="naive" aria-pressed="false">朴素</button>
+          <button type="button" data-order="wave" aria-pressed="true">波前</button>
+        </span>
+        <label id="nfWrap" hidden>线程组
+          <select id="NF"><option value="1">1WD</option><option value="2" selected>2WD</option><option value="5">5WD</option></select>
+        </label>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <aside class="panel">
+      <div class="stat"><span>当前步骤</span><span id="s1">—</span></div>
+      <div class="stat"><span>已完成格点</span><span id="s2">—</span></div>
+      <div class="stat"><span>本步驻留（格点）</span><span id="s3">—</span></div>
+      <div class="stat"><span>并行单元</span><span id="s4">—</span></div>
+      <div class="stat"><span>单个 cache block</span><span id="s5">—</span></div>
+      <div class="stat"><span>是否装得下</span><span id="s6">—</span></div>
+      <p class="note" id="note"></p>
+    </aside>
+  </div>
+
+  <footer>
+    示意图：横轴空间 <code>i</code>、纵轴时间 <code>t</code>，每个方格一个格点。cache 预算固定为 64 格点（示意值），只用来演示“块必须装得下”这个约束；
+    cache block 大小按 S²/(2R) 估算（内部完整菱形）。
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+
+  const N = 16;      // 空间格点
+  const T = 14;      // 时间步
+  const CACHE = 64;  // 示意 cache 预算（格点数）
+
+  let R = 1;
+  let S = 4;
+  let NF = 2;
+  let mode = 1;
+  let order = 'wave';
+  let playing = false;
+  let step = 0;
+  let speedMs = 460;
+  let acc = 0, lastTs = 0;
+  let model = null;
+
+  const valid = (i, t) => i >= 0 && i < N && t >= 0 && t < T;
+  // 用格点中心 (i+0.5, t+0.5) 判定属于哪个菱形，保证格子落在菱形内部
+  const tileOf = (i, t) => [
+    Math.floor(((i + 0.5) + R * (t + 0.5)) / S),
+    Math.floor(((i + 0.5) - R * (t + 0.5)) / S),
+  ];
+  const key = (a, b) => a + ',' + b;
+
+  /* ---------------- 模型 ---------------- */
+
+  function build() {
+    const naive = [];
+    for (let t = 0; t < T; t++) {
+      const cells = [];
+      for (let i = 0; i < N; i++) cells.push([i, t]);
+      naive.push({ label: 't = ' + t, cells });
+    }
+
+    const wave = [];
+    const uMax = (N - 1) + R * (T - 1);
+    for (let u = 0; u <= uMax; u++) {
+      const cells = [];
+      for (let t = 0; t < T; t++) {
+        const i = u - R * t;
+        if (valid(i, t)) cells.push([i, t]);
+      }
+      if (cells.length) wave.push({ label: 'u = i + ' + R + 't = ' + u, u, cells });
+    }
+
+    const tiles = new Map();
+    for (let t = 0; t < T; t++) {
+      for (let i = 0; i < N; i++) {
+        const [a, b] = tileOf(i, t);
+        const k = key(a, b);
+        if (!tiles.has(k)) tiles.set(k, { a, b, key: k, cells: [] });
+        tiles.get(k).cells.push([i, t]);
+      }
+    }
+    for (const tl of tiles.values()) {
+      tl.level = tl.a - tl.b;
+      tl.poly = tilePoly(tl);
+      tl.centroid = polyCentroid(tl.poly);
+    }
+    const levels = [...new Set([...tiles.values()].map((x) => x.level))].sort((x, y) => x - y);
+    const byLevel = new Map(levels.map((l) => [l, []]));
+    for (const tl of tiles.values()) byLevel.get(tl.level).push(tl);
+
+    const deps = new Map();
+    for (const tl of tiles.values()) {
+      const s = new Set();
+      for (const [i, t] of tl.cells) {
+        for (const [di, dt] of [[-R, -1], [0, -1], [R, -1]]) {
+          const ni = i + di, nt = t + dt;
+          if (!valid(ni, nt)) continue;
+          const [na, nb] = tileOf(ni, nt);
+          const k = key(na, nb);
+          if (k !== tl.key) s.add(k);
+        }
+      }
+      deps.set(tl.key, [...s].map((k) => tiles.get(k)));
+    }
+
+    model = { naive, wave, tiles, levels, byLevel, deps, tile: pickTile(tiles), block: (S * S) / (2 * R) };
+  }
+
+  function tilePoly(tl) {
+    const u0 = tl.a * S, u1 = (tl.a + 1) * S, w0 = tl.b * S, w1 = (tl.b + 1) * S;
+    const pt = (u, w) => [(u + w) / 2, (u - w) / (2 * R)];
+    return [pt(u0, w0), pt(u1, w0), pt(u1, w1), pt(u0, w1)];
+  }
+
+  function polyCentroid(poly) {
+    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+    return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  }
+
+  // 选一个内部完整的菱形：格点最多，其次离中心最近
+  function pickTile(tiles) {
+    let best = null;
+    for (const tl of tiles.values()) {
+      const c = tl.cells.reduce((s, [i, t]) => s + Math.abs(i - N / 2) + 1.5 * Math.abs(t - T / 2), 0);
+      if (!best) { best = { tl, c }; continue; }
+      if (tl.cells.length > best.tl.cells.length) best = { tl, c };
+      else if (tl.cells.length === best.tl.cells.length && c < best.c) best = { tl, c };
+    }
+    return best.tl;
+  }
+
+  /* ---------------- 视图 ---------------- */
+
+  let view = { cx: 38, ox: 46, oy: 526 };
+
+  function setView() {
+    if (mode === 3 && model) {
+      const tl = model.tile;
+      const is = tl.cells.map((c) => c[0]), ts = tl.cells.map((c) => c[1]);
+      const i0 = Math.min(...is), i1 = Math.max(...is) + 1, t0 = Math.min(...ts), t1 = Math.max(...ts) + 1;
+      const cx = Math.max(20, Math.min(104, Math.min((W - 170) / Math.max(1, i1 - i0), (H - 150) / Math.max(1, t1 - t0))));
+      view = { cx, ox: (W - (i0 + i1) * cx) / 2, oy: (H + (t0 + t1) * cx) / 2 - 16 };
+    } else {
+      const cx = 38;
+      view = { cx, ox: Math.round((W - N * cx) / 2), oy: 526 };
+    }
+  }
+
+  const px = (i) => view.ox + i * view.cx;
+  const py = (t) => view.oy - t * view.cx;
+  const center = (i, t) => [px(i) + view.cx / 2, py(t) - view.cx / 2];
+
+  /* ---------------- 绘制基础 ---------------- */
+
+  const COL = {
+    pending: '#f7f9fc', pendingLine: '#e3e9f2',
+    current: '#1b64d8', currentRing: '#ffffff',
+    dep: '#e07a1f', text: '#66748a',
+    tileLine: '#a9bcd6',
+  };
+  const THREADS = ['#1b64d8', '#e07a1f', '#16794a', '#9b3fbf', '#c23a5b'];
+
+  function cellRect(i, t) {
+    const x = px(i), y = py(t) - view.cx;
+    return [x, y, view.cx, view.cx];
+  }
+
+  function fillCell(i, t, fill, stroke, lw) {
+    const [x, y, w] = cellRect(i, t);
+    const pad = w > 30 ? 1.6 : 0.9;
+    ctx.beginPath();
+    ctx.rect(x + pad, y + pad, w - pad * 2, w - pad * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+  }
+
+  function gridClip() {
+    const x0 = px(0), x1 = px(N), y0 = py(T - 1) - view.cx, y1 = py(0);
+    ctx.beginPath();
+    ctx.rect(x0, y0, x1 - x0, y1 - y0);
+    ctx.clip();
+  }
+
+  function drawGrid() {
+    ctx.save();
+    gridClip();
+    for (let t = 0; t < T; t++) for (let i = 0; i < N; i++) fillCell(i, t, COL.pending, COL.pendingLine);
+    ctx.font = '11.5px ui-monospace, monospace';
+    ctx.fillStyle = COL.text;
+    ctx.textAlign = 'center';
+    for (let i = 0; i < N; i += 4) ctx.fillText(String(i), px(i) + view.cx / 2, py(0) + 16);
+    ctx.save();
+    ctx.translate(px(0) - 46, py(0) - 60);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('时间 t', 0, 0);
+    ctx.restore();
+    ctx.textAlign = 'left';
+    ctx.restore();
+    ctx.fillText('空间 i →', px(N) + 6, py(0) + 4);
+  }
+
+  function ageColor(age) {
+    const k = Math.min(1, age / 9);
+    const a = [207, 224, 247], b = [111, 159, 221];
+    const c = a.map((v, i) => Math.round(v + (b[i] - v) * (1 - k)));
+    return 'rgb(' + c.join(',') + ')';
+  }
+
+  function arrow(x1, y1, x2, y2, color, alpha) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const sx = x1 + ux * 6, sy = y1 + uy * 6, ex = x2 - ux * 10, ey = y2 - uy * 10;
+    ctx.save();
+    ctx.globalAlpha = alpha == null ? 1 : alpha;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - ux * 8 - uy * 4, ey - uy * 8 + ux * 4);
+    ctx.lineTo(ex - ux * 8 + uy * 4, ey - uy * 8 - ux * 4);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function polygon(poly, fill, stroke, lw) {
+    ctx.beginPath();
+    poly.forEach(([i, t], k) => {
+      const x = px(i) + view.cx / 2, y = py(t) - view.cx / 2;
+      k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+  }
+
+  /* ---------------- 三个模式 ---------------- */
+
+  function drawMode1() {
+    const groups = order === 'naive' ? model.naive : model.wave;
+    const idx = Math.min(step, groups.length - 1);
+    const cur = groups[idx];
+    drawGrid();
+
+    for (let g = 0; g <= idx; g++) {
+      const isCur = g === idx;
+      for (const [i, t] of groups[g].cells) {
+        fillCell(i, t, isCur ? COL.current : ageColor(idx - g), isCur ? COL.currentRing : null, isCur ? 2 : 1);
+      }
+    }
+
+    const ref = cur.cells[Math.floor(cur.cells.length / 2)];
+    for (const [di, dt] of [[-R, -1], [0, -1], [R, -1]]) {
+      const ni = ref[0] + di, nt = ref[1] + dt;
+      if (valid(ni, nt)) arrow(...center(ni, nt), ...center(ref[0], ref[1]), COL.dep, 0.9);
+    }
+  }
+
+  function drawMode2() {
+    drawGrid();
+    const idx = Math.min(step, model.levels.length - 1);
+    const lv = model.levels[idx];
+
+    ctx.save();
+    gridClip();
+
+    // 所有菱形：只画格子状态 + 极淡的轮廓，避免菱形盖住网格
+    for (const tl of model.tiles.values()) {
+      const state = tl.level < lv ? 'done' : tl.level === lv ? 'now' : 'future';
+      if (state === 'now') continue;
+      for (const [i, t] of tl.cells) {
+        fillCell(i, t, state === 'done' ? '#dbe8fb' : '#fbfcfe');
+      }
+      if (state === 'done') {
+        ctx.save();
+        ctx.globalAlpha = 0.6;
+        polygon(tl.poly, null, '#b8cbe6', 1);
+        ctx.restore();
+      }
+    }
+
+    // 当前层：格子高亮 + 菱形粗轮廓
+    for (const tl of model.byLevel.get(lv)) {
+      for (const [i, t] of tl.cells) fillCell(i, t, 'rgba(27,100,216,.22)');
+      polygon(tl.poly, null, COL.current, 2.2);
+
+      // 局部依赖箭头：取该菱形最下面那个格点，指向它依赖的、属于别的块的格点
+      const bottom = tl.cells.reduce((a, b) => (b[1] < a[1] ? b : a));
+      for (const [di, dt] of [[-R, -1], [0, -1], [R, -1]]) {
+        const ni = bottom[0] + di, nt = bottom[1] + dt;
+        if (!valid(ni, nt)) continue;
+        const [na, nb] = tileOf(ni, nt);
+        const k = key(na, nb);
+        if (k === tl.key) continue;
+        arrow(...center(ni, nt), ...center(bottom[0], bottom[1]), COL.dep, 0.9);
+      }
+    }
+    ctx.restore();
+  }
+
+  // 线程分配：按波前相位 u = i + R*t 取模，等价于原图 4.1c 里 t1/t2/t3 每行轮转的标号
+  function rowGroups() {
+    const tl = model.tile, byT = new Map();
+    for (const [i, t] of tl.cells) {
+      if (!byT.has(t)) byT.set(t, []);
+      byT.get(t).push([i, t]);
+    }
+    const rows = [...byT.keys()].sort((a, b) => a - b).map((t) => ({
+      t,
+      cells: byT.get(t).sort((a, b) => a[0] - b[0]),
+    }));
+    for (const row of rows) {
+      for (const c of row.cells) {
+        c.thread = ((c[0] + R * c[1]) % NF + NF) % NF;
+      }
+    }
+    return rows;
+  }
+
+  function drawMode3() {
+    const rows = rowGroups();
+    const idx = Math.min(step, rows.length - 1);
+    const tl = model.tile;
+
+    // 背景：整个网格淡显，突出这个菱形的格点簇
+    for (let t = 0; t < T; t++) for (let i = 0; i < N; i++) {
+      if (!tl.cells.some((c) => c[0] === i && c[1] === t)) fillCell(i, t, '#fdfdfe', '#f1f4f9');
+    }
+
+    // 已经算完的行：浅色；当前行：饱和色；同一时间步内所有线程一起推进
+    for (let r = 0; r < rows.length; r++) {
+      const isCur = r === idx;
+      const done = r < idx;
+      for (const cell of rows[r].cells) {
+        const [i, t] = cell;
+        const c = THREADS[cell.thread % THREADS.length];
+        fillCell(i, t, isCur ? c : c + (done ? '66' : '22'), isCur ? '#0b2f66' : null, isCur ? 2 : 1);
+      }
+    }
+
+    // 依赖：只指向上一时间步（已经写完的那一行）
+    for (const c of rows[idx].cells) {
+      if (c[0] !== rows[idx].cells[Math.floor(rows[idx].cells.length / 2)][0]) continue;
+      for (const [di, dt] of [[-R, -1], [0, -1], [R, -1]]) {
+        const ni = c[0] + di, nt = c[1] + dt;
+        if (valid(ni, nt)) arrow(...center(ni, nt), ...center(c[0], c[1]), COL.dep, 0.9);
+      }
+    }
+  }
+
+  /* ---------------- 统一入口 ---------------- */
+
+  function draw() {
+    setView();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, W, H);
+    if (!model) return;
+    if (mode === 1) drawMode1();
+    else if (mode === 2) drawMode2();
+    else drawMode3();
+    updatePanel();
+  }
+
+  /* ---------------- 面板与文案 ---------------- */
+
+  function setStats(label, computed, resident, parallel, block, fits) {
+    document.getElementById('s1').textContent = label;
+    document.getElementById('s2').textContent = computed + ' / ' + (N * T);
+    document.getElementById('s3').textContent = resident + ' 格';
+    document.getElementById('s4').textContent = parallel + ' 个';
+    document.getElementById('s5').textContent = block;
+    document.getElementById('s6').innerHTML = fits;
+  }
+
+  function updatePanel() {
+    const cap = document.getElementById('caption');
+    const note = document.getElementById('note');
+
+    if (mode === 1) {
+      const groups = order === 'naive' ? model.naive : model.wave;
+      const idx = Math.min(step, groups.length - 1);
+      const cur = groups[idx];
+      let computed = 0;
+      for (let g = 0; g <= idx; g++) computed += groups[g].cells.length;
+      setStats((idx + 1) + ' / ' + groups.length, computed, cur.cells.length, 1,
+        order === 'naive' ? '整层 ' + N + ' 格' : '—',
+        order === 'naive' ? '<span class="badge mid">层 &gt; cache 就没救</span>' : '<span class="badge mid">靠菱形约束</span>');
+      cap.innerHTML = order === 'naive'
+        ? '<b>朴素：</b>按时间步一行行扫，当前 <code>' + cur.label + '</code>（' + cur.cells.length + ' 格）。'
+        : '<b>波前：</b>当前 <code>' + cur.label + '</code>（' + cur.cells.length + ' 格），橙色箭头指向它依赖的三格。';
+      note.innerHTML = order === 'naive'
+        ? '<b>朴素</b>：算完的格点要等<b>整层</b>扫完才会被再次读取，复用距离 ≈ <b>N = ' + N + '</b>；层大于 cache 时，每步都要付 24 B/LUP 的主存往返。'
+        : '<b>波前</b>：只改顺序、不改工作量。依赖刚好落在“已算”一侧，复用距离缩到一条斜带；斜带仍横跨整个空间域，所以要靠菱形把它关进块里（模式 ②）。';
+    } else if (mode === 2) {
+      const idx = Math.min(step, model.levels.length - 1);
+      const lv = model.levels[idx];
+      const actives = model.byLevel.get(lv);
+      let computed = 0;
+      for (let g = 0; g <= idx; g++) for (const tl of model.byLevel.get(model.levels[g])) computed += tl.cells.length;
+      const block = Math.round(model.block);
+      setStats((idx + 1) + ' / ' + model.levels.length, computed,
+        block * actives.length, actives.length,
+        block + ' 格',
+        block <= CACHE ? '<span class="badge ok">装得下</span>' : '<span class="badge bad">超预算</span>');
+      cap.innerHTML = '<b>菱形分块：</b>第 ' + (idx + 1) + ' / ' + model.levels.length + ' 层，同层 <b>' + actives.length + '</b> 个菱形互不依赖，可同时执行；橙色箭头指向它们依赖的下排父块。';
+      note.innerHTML = '菱形 = 一个 cache block：块内按波前顺序算、算完一次性写回，主存往返从“每时间步一次”变成“每块一次”。<b>并行度 = 同层菱形数</b>；块越大复用越多，但要装得进 cache（预算 ' + CACHE + ' 格）。';
+    } else {
+      const rows = rowGroups();
+      const idx = Math.min(step, rows.length - 1);
+      let done = 0;
+      for (let r = 0; r <= idx; r++) done += rows[r].cells.length;
+      const block = model.tile.cells.length;
+      setStats((idx + 1) + ' / ' + rows.length, done, block, NF, block + ' 格',
+        block <= CACHE ? '<span class="badge ok">装得下</span>' : '<span class="badge bad">超预算</span>');
+      cap.innerHTML = '<b>线程组（' + NF + 'WD）：</b>当前时间步 <code>t = ' + rows[idx].t + '</code>，'
+        + rows[idx].cells.length + ' 个格点分给 ' + NF + ' 个线程<b>同时</b>更新；'
+        + '<b>t 之后有一次同步</b>，再进入下一时间步。';
+      document.getElementById('s2').textContent = done + ' / ' + block + '（本块）';
+      note.innerHTML = '<b>为什么同一步内没有依赖？</b>每个格点的输入都在 $t-1$，所以同一时间步里各线程写的是互不相交的格点、读的都是上一步已算完的数据；同步只发生在<b>时间步之间</b>。线程组越大，单块 cache 需求越高，但任务内并行度越高——这就是 1WD → 10WD 的取舍。';
+    }
+  }
+
+  /* ---------------- 控制 ---------------- */
+
+  function maxStep() {
+    if (mode === 1) return (order === 'naive' ? model.naive.length : model.wave.length) - 1;
+    if (mode === 2) return model.levels.length - 1;
+    return rowGroups().length - 1;
+  }
+
+  function nextStep() {
+    if (step >= maxStep()) { playing = false; syncPlay(); return; }
+    step += 1;
+  }
+
+  function syncPlay() {
+    document.getElementById('play').textContent = playing ? '⏸ 暂停' : '▶ 播放';
+  }
+
+  function reset() { playing = false; step = 0; syncPlay(); draw(); }
+
+  function setMode(m) {
+    mode = m; step = 0; playing = false;
+    build();
+    document.querySelectorAll('.modes button').forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.mode) === m)));
+    document.getElementById('orderSeg').hidden = m !== 1;
+    document.getElementById('nfWrap').hidden = m !== 3;
+    updateLegend(); syncPlay(); draw();
+  }
+
+  function updateLegend() {
+    const el = document.getElementById('legend');
+    if (mode === 1) {
+      el.innerHTML = '<span><i style="background:#1b64d8;outline:2px solid #fff"></i>当前步</span><span><i style="background:#6f9fdd"></i>刚算过</span><span><i style="background:#cfe0f7"></i>较早</span><span><i style="background:#f7f9fc;border:1px solid #e3e9f2"></i>未计算</span><span><i style="background:#e07a1f"></i>依赖</span>';
+    } else if (mode === 2) {
+      el.innerHTML = '<span><i style="background:rgba(27,100,216,.3);outline:2px solid #1b64d8"></i>本层（可并行）</span><span><i style="background:#e9f1fc;border:1px solid #a9bcd6"></i>已完成</span><span><i style="background:#fafcff;border:1px solid #dbe4f0"></i>未开始</span><span><i style="background:#e07a1f"></i>父块依赖</span>';
+    } else {
+      el.innerHTML = THREADS.slice(0, NF).map((c, k) => '<span><i style="background:' + c + '"></i>线程 ' + (k + 1) + '</span>').join('');
+    }
+  }
+
+  /* ---------------- 事件 ---------------- */
+
+  document.querySelectorAll('.modes button').forEach((b) => b.addEventListener('click', () => setMode(Number(b.dataset.mode))));
+  document.getElementById('play').addEventListener('click', () => {
+    if (step >= maxStep()) step = 0;
+    playing = !playing; syncPlay();
+  });
+  document.getElementById('step').addEventListener('click', () => { nextStep(); draw(); });
+  document.getElementById('reset').addEventListener('click', reset);
+  document.getElementById('speed').addEventListener('input', (e) => { speedMs = Number(e.target.value); });
+  document.getElementById('R').addEventListener('change', (e) => { R = Number(e.target.value); build(); step = 0; draw(); });
+  document.getElementById('S').addEventListener('change', (e) => { S = Number(e.target.value); build(); step = 0; draw(); });
+  document.getElementById('NF').addEventListener('change', (e) => { NF = Number(e.target.value); step = 0; updateLegend(); draw(); });
+  document.querySelectorAll('#orderSeg button').forEach((b) => b.addEventListener('click', () => {
+    order = b.dataset.order; step = 0; playing = false;
+    document.querySelectorAll('#orderSeg button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.order === order)));
+    syncPlay(); draw();
+  }));
+
+  /* ---------------- 循环 ---------------- */
+
+  function loop(ts) {
+    if (playing) {
+      if (!lastTs) lastTs = ts;
+      acc += ts - lastTs; lastTs = ts;
+      if (acc >= speedMs) { acc = 0; nextStep(); }
+    } else { lastTs = ts; }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------------- 初始化（支持 ?m=&s=&o=&R=&nf=&S= 深链） ---------------- */
+
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('embed')) document.body.classList.add('embed');
+  if (qs.get('m')) mode = Math.min(3, Math.max(1, Number(qs.get('m')) || 1));
+  if (qs.get('o') === 'naive' || qs.get('o') === 'wave') order = qs.get('o');
+  if (qs.get('R') === '2') R = 2;
+  if ([1, 2, 5].includes(Number(qs.get('nf')))) NF = Number(qs.get('nf'));
+  if ([4, 6, 10, 14].includes(Number(qs.get('S')))) S = Number(qs.get('S'));
+
+  build();
+  step = Math.min(2, maxStep());
+  if (qs.get('s')) step = Math.min(Number(qs.get('s')) || 0, maxStep());
+  document.querySelectorAll('.modes button').forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.mode) === mode)));
+  document.getElementById('orderSeg').hidden = mode !== 1;
+  document.getElementById('nfWrap').hidden = mode !== 3;
+  document.querySelectorAll('#orderSeg button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.order === order)));
+  document.getElementById('R').value = String(R);
+  document.getElementById('S').value = String(S);
+  document.getElementById('NF').value = String(NF);
+  updateLegend(); syncPlay(); draw();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
