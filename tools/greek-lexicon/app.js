@@ -242,7 +242,7 @@
       option.value = String(lesson);
       els.lesson.appendChild(option);
     });
-    els.lesson.value = String(DATA.meta.lesson || available[0]);
+    els.lesson.value = 'all';
 
     var posCounts = {};
     DATA.words.forEach(function (word) {
@@ -533,7 +533,7 @@
       .then(function (data) {
         DATA = data;
         if (!DATA.meta.availableLessons) DATA.meta.availableLessons = [DATA.meta.lesson];
-        state.lesson = String(DATA.meta.lesson || DATA.meta.availableLessons[0]);
+        state.lesson = 'all';
         els.heroCount.textContent = DATA.words.length + ' 个词条';
         var range = lessonRange(DATA.meta.availableLessons || [DATA.meta.lesson]);
         if (els.heroLesson) els.heroLesson.textContent = range;
