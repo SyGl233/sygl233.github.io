@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabula Grammatica Latina — Latin Declensions &amp; Conjugations</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#fff; --ink:#22252b; --muted:#6b7079; --line:#e6e2d9; --head:#faf8f3;
+  --d1:#d6336c; --d2:#1c7ed6; --d3:#2f9e44; --d4:#e8590c; --d5:#7048e8; --dx:#5c636e;
+  --c1:#0ca678; --c2:#4263eb; --c3:#e67700; --c3io:#c2255c; --c4:#7048e8;
+  --adj:#0b7285; --pro:#9c36b5; --num:#5c940d; --vb:#364fc7; --dep:#a61e4d; --irr:#495057; --ov:#b08900;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#15171c; --card:#1e2128; --ink:#e7e9ee; --muted:#9aa0aa; --line:#2f333c; --head:#252930;
+    --d1:#f06595; --d2:#4dabf7; --d3:#51cf66; --d4:#ff922b; --d5:#9775fa; --dx:#adb5bd;
+    --c1:#20c997; --c2:#748ffc; --c3:#fcc419; --c3io:#f06595; --c4:#b197fc;
+    --adj:#3bc9db; --pro:#da77f2; --num:#94d82d; --vb:#748ffc; --dep:#f783ac; --irr:#ced4da; --ov:#ffd43b; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+nav.side{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 14px;border-right:1px solid var(--line);background:var(--card)}
+nav.side .logo{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:700;margin:0 8px 6px}
+nav.side .backlink{display:block;margin:0 8px 14px;color:var(--muted);text-decoration:none;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+nav.side .backlink:hover{color:var(--ink)}
+nav.side .g{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:16px 8px 4px}
+nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 9px;border-radius:6px;font-size:14px;border-left:3px solid var(--accent,transparent);margin:1px 0}
+nav.side a:hover{background:var(--head)}
+main{padding:28px clamp(16px,4vw,52px) 80px;max-width:1250px;width:100%;min-width:0}
+header h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(28px,4vw,42px);margin:0;letter-spacing:.01em}
+header p.sub{color:var(--muted);margin:4px 0 14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.toolbar button,.tabs button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+.toolbar button:hover,.tabs button:hover{border-color:var(--muted)}
+.toolbar label{font-size:13.5px;display:flex;gap:6px;align-items:center;cursor:pointer;margin-left:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;margin:6px 0 0}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent)}
+section.sec{margin:38px 0 10px;min-width:0}
+section.sec>h2{font-family:Georgia,"Times New Roman",serif;font-size:27px;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid var(--accent,var(--ink));display:flex;align-items:baseline;gap:12px}
+section.sec>h2 small{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);font-weight:400}
+details.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.04);scroll-margin-top:12px;min-width:0}
+details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";color:var(--accent);transition:transform .18s;display:inline-block;font-size:14px;width:12px}
+details[open]>summary::before{transform:rotate(90deg)}
+details.card>summary{padding:12px 16px;font-weight:650;font-size:17px}
+details.card>summary:hover{background:var(--head);border-radius:0 10px 10px 0}
+.badge{background:var(--accent);color:#fff;border-radius:6px;padding:0 8px;font-size:13px;font-weight:700;min-width:26px;text-align:center}
+@media (prefers-color-scheme:dark){.badge{color:#111}}
+summary small{font-weight:400;color:var(--muted);font-size:13px}
+.body{padding:2px 18px 16px;min-width:0}
+details.sub{border:1px solid var(--line);border-radius:8px;margin:10px 0;background:var(--card);min-width:0}
+details.sub>summary{padding:8px 12px;font-weight:600;font-size:15px}
+details.sub>.body{padding:0 12px 10px}
+.tw{overflow-x:auto;max-width:100%;margin:6px 0 12px}
+table.para{border-collapse:collapse;min-width:min(100%,420px);font-size:14.5px}
+table.para th,table.para td{padding:4px 13px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:top}
+table.para thead th{background:var(--head);font-weight:650;font-size:13.5px;border-bottom:2px solid var(--accent)}
+table.para thead th[class^="k-"]{color:var(--accent)}
+table.para tr.grp td{background:color-mix(in srgb,var(--accent) 9%,transparent);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);padding:3px 13px}
+table.para th.rl{color:var(--muted);font-weight:600;font-size:13.5px}
+table.para th.rl small{font-weight:400;opacity:.8;margin-left:4px}
+table.para tbody tr:hover td,table.para tbody tr:hover th.rl{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+table.wrap td,table.wrap th{white-space:normal}
+.e{color:var(--accent);font-weight:700}
+.k-d1{--accent:var(--d1)}.k-d2{--accent:var(--d2)}.k-d3{--accent:var(--d3)}.k-d4{--accent:var(--d4)}.k-d5{--accent:var(--d5)}.k-dx{--accent:var(--dx)}
+.k-c1{--accent:var(--c1)}.k-c2{--accent:var(--c2)}.k-c3{--accent:var(--c3)}.k-c3io{--accent:var(--c3io)}.k-c4{--accent:var(--c4)}
+.k-adj{--accent:var(--adj)}.k-pro{--accent:var(--pro)}.k-num{--accent:var(--num)}.k-vb{--accent:var(--vb)}.k-dep{--accent:var(--dep)}.k-irr{--accent:var(--irr)}.k-ov{--accent:var(--ov)}
+.cap{margin:14px 0 2px;font-size:15px}
+.cap b{color:var(--accent)}
+.cap span{color:var(--muted);font-style:italic;margin-left:8px;font-size:13.5px}
+.note{font-size:13.5px;color:var(--ink);background:var(--head);border:1px dashed var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+.note b{color:var(--accent)}
+.note ul{margin:4px 0;padding-left:18px}
+.note li{margin:2px 0}
+.grid{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-start}
+.grid>div{flex:0 1 auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (prefers-color-scheme:dark){.tabs button.on{color:#111}}
+table.kv{border-collapse:collapse;font-size:14px;margin:6px 0}
+table.kv th{text-align:left;color:var(--muted);font-weight:600;padding:3px 14px 3px 0;vertical-align:top;white-space:nowrap}
+table.kv td{padding:3px 0}
+footer{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px solid var(--line);padding-top:10px}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px;overflow-x:hidden}
+  nav.side a{white-space:normal;min-width:0;flex:1 1 auto}
+  nav.side .g{width:100%;margin:8px 4px 2px}
+  nav.side .logo{width:100%}
+}
+@media print{
+  nav.side,.toolbar{display:none}.layout{display:block}
+  details.card,details.sub{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="side">
+  <a class="backlink" href="/tools/" title="Back to tools">← Tools</a>
+  <div class="logo">Tabula Latina</div>
+  <div class="g">Overview</div>
+  <a href="#cases" style="--accent:var(--ov)">Cases at a glance</a>
+  <a href="#endings" style="--accent:var(--ov)">All noun endings</a>
+  <div class="g">Nouns</div>
+  <a href="#d1" style="--accent:var(--d1)">1st declension</a>
+  <a href="#d2" style="--accent:var(--d2)">2nd declension</a>
+  <a href="#d3" style="--accent:var(--d3)">3rd declension</a>
+  <a href="#d4" style="--accent:var(--d4)">4th declension</a>
+  <a href="#d5" style="--accent:var(--d5)">5th declension</a>
+  <a href="#dirr" style="--accent:var(--dx)">Irregular nouns</a>
+  <div class="g">Adjectives &amp; adverbs</div>
+  <a href="#adj12" style="--accent:var(--adj)">1st / 2nd declension</a>
+  <a href="#adj3" style="--accent:var(--adj)">3rd declension</a>
+  <a href="#comp" style="--accent:var(--adj)">Comparison &amp; adverbs</a>
+  <div class="g">Pronouns &amp; numerals</div>
+  <a href="#pers" style="--accent:var(--pro)">Personal &amp; reflexive</a>
+  <a href="#demo" style="--accent:var(--pro)">Demonstrative &amp; intensive</a>
+  <a href="#rel" style="--accent:var(--pro)">Relative &amp; interrogative</a>
+  <a href="#indef" style="--accent:var(--pro)">Indefinite</a>
+  <a href="#nums" style="--accent:var(--num)">Numerals</a>
+  <div class="g">Verbs</div>
+  <a href="#vbasics" style="--accent:var(--vb)">How verbs work</a>
+  <a href="#vpp" style="--accent:var(--vb)">Principal parts</a>
+  <a href="#indA" style="--accent:var(--vb)">Indicative active</a>
+  <a href="#indP" style="--accent:var(--vb)">Indicative passive</a>
+  <a href="#subA" style="--accent:var(--vb)">Subjunctive active</a>
+  <a href="#subP" style="--accent:var(--vb)">Subjunctive passive</a>
+  <a href="#imper" style="--accent:var(--vb)">Imperative</a>
+  <a href="#nonfin" style="--accent:var(--vb)">Infinitives &amp; participles</a>
+  <a href="#syn" style="--accent:var(--vb)">Full synopsis by verb</a>
+  <a href="#dep" style="--accent:var(--dep)">Deponent verbs</a>
+  <div class="g">Irregular verbs</div>
+  <a href="#v-sum" style="--accent:var(--irr)">sum · possum</a>
+  <a href="#v-volo" style="--accent:var(--irr)">volō · nōlō · mālō</a>
+  <a href="#v-eo" style="--accent:var(--irr)">eō · ferō · fīō</a>
+  <a href="#v-def" style="--accent:var(--irr)">Defective &amp; impersonal</a>
+</nav>
+
+<main id="main">
+<header>
+  <h1>Tabula Grammatica Latina</h1>
+  <p class="sub">Latin declensions &amp; conjugations: every pattern in one page. Click any title to open or close it. <span class="e" style="--accent:var(--d3)">Coloured letters</span> show the ending added to the stem.</p>
+  <div class="toolbar">
+    <button id="openAll">▾ Expand all</button>
+    <button id="closeAll">▸ Collapse all</button>
+    <label><input type="checkbox" id="macrons" checked> Show macrons (ā ē ī ō ū)</label>
+  </div>
+  <div class="legend">
+    <span class="chip k-d1">1st decl.</span><span class="chip k-d2">2nd decl.</span><span class="chip k-d3">3rd decl.</span><span class="chip k-d4">4th decl.</span><span class="chip k-d5">5th decl.</span>
+    <span class="chip k-c1">1st conj.</span><span class="chip k-c2">2nd conj.</span><span class="chip k-c3">3rd conj.</span><span class="chip k-c3io">3rd -iō</span><span class="chip k-c4">4th conj.</span>
+  </div>
+</header>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="sec" id="overview" style="--accent:var(--ov)">
+  <h2>Overview <small>Cases &amp; endings at a glance</small></h2>
+
+  <details class="card" id="cases" style="--accent:var(--ov)" open>
+    <summary><span class="badge">◎</span> Cases at a glance <small>what each case does</small></summary>
+    <div class="body"><div class="tw"><table class="para wrap">
+      <thead><tr><th>Case</th><th>Main uses</th><th>Question</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><th class="rl">Nominative</th><td>subject; predicate noun/adjective after <i>esse</i></td><td>who? what?</td><td>puella cantat</td></tr>
+        <tr><th class="rl">Genitive</th><td>possession; partitive; description; objective genitive</td><td>whose? of what?</td><td>liber puellae</td></tr>
+        <tr><th class="rl">Dative</th><td>indirect object; reference; possession with <i>esse</i>; purpose; with special verbs &amp; adjectives</td><td>to / for whom?</td><td>dōnum puellae dō</td></tr>
+        <tr><th class="rl">Accusative</th><td>direct object; motion towards; extent of time/space; subject of infinitive; after <i>ad, in, per, post, trāns…</i></td><td>whom? what? whither?</td><td>puellam videō</td></tr>
+        <tr><th class="rl">Ablative</th><td>means; manner; accompaniment (<i>cum</i>); separation; place where (<i>in</i>); time when; agent (<i>ā/ab</i>); comparison; ablative absolute</td><td>by / with / from / in?</td><td>cum puellā</td></tr>
+        <tr><th class="rl">Vocative</th><td>direct address</td><td>—</td><td>Ō puella!</td></tr>
+        <tr><th class="rl">Locative</th><td>place where — names of cities &amp; small islands, <i>domus, rūs, humus</i></td><td>where?</td><td>Rōmae, domī, rūrī</td></tr>
+      </tbody></table></div></div>
+  </details>
+
+  <details class="card" id="endings" style="--accent:var(--ov)" open>
+    <summary><span class="badge">≡</span> All noun endings side by side <small>the five declensions compared</small></summary>
+    <div class="body">
+      <div data-r="overview"></div>
+      <div class="note">The <b>genitive singular</b> identifies the declension: <b>-ae</b> (1st), <b>-ī</b> (2nd), <b>-is</b> (3rd), <b>-ūs</b> (4th), <b>-eī/-ēī</b> (5th). Remove it to find the stem.
+        <ul><li>Neuters: nominative = accusative = vocative, and the plural of these cases always ends in <b>-a</b>.</li>
+        <li>Dative and ablative plural are always identical; vocative = nominative except for 2nd-declension <b>-us</b> nouns (<b>-e</b>).</li></ul></div>
+    </div>
+  </details>
+</section>
+
+<!-- ============ NOUNS ============ -->
+<section class="sec" id="nouns" style="--accent:var(--d3)">
+  <h2>Nouns <small>Declensiōnēs</small></h2>
+
+  <details class="card" id="d1" style="--accent:var(--d1)" open>
+    <summary><span class="badge">I</span> First declension <small>puella, -ae · gen. sg. -ae · mostly feminine</small></summary>
+    <div class="body">
+      <div data-r="d1"></div>
+      <div class="note"><ul>
+        <li>Nearly all are <b>feminine</b>; masculine for male persons/occupations: <i>nauta, agricola, poēta, incola</i>.</li>
+        <li><i>dea</i> and <i>fīlia</i> have dat./abl. pl. <b>deābus, fīliābus</b> (to distinguish from <i>deīs, fīliīs</i>).</li>
+        <li>Locative singular <b>-ae</b> (<i>Rōmae</i> "at Rome"), plural <b>-īs</b> (<i>Athēnīs</i>).</li>
+        <li>Archaic gen. sg. <b>-ās</b> survives in <i>pater familiās</i>. Greek nouns may show <i>-ē, -ās, -ēs</i> (<i>Pēnelopē, Aenēās, Anchīsēs</i>).</li>
+      </ul></div>
+    </div>
+  </details>
+
+  <details class="card" id="d2" style="--accent:var(--d2)">
+    <summary><span class="badge">II</span> Second declension <small>dominus, -ī · puer · ager · bellum · gen. sg. -ī · masc. &amp; neut.</small></summary>
+    <div class="body">
+      <div data-r="d2"></div>
+      <div class="note"><ul>
+        <li><b>-er</b> nouns: some keep the <i>e</i> (<i>puer, puerī; gener, socer, vesper</i>), most drop it (<i>ager, agrī; liber, librī; magister, magistrī</i>). <i>vir, virī</i> is declined like <i>puer</i>.</li>
+        <li>Nouns in <b>-ius</b>: vocative <b>-ī</b> (<i>fīlī, Vergilī</i>); gen. sg. <b>-iī</b> or <b>-ī</b>. Neuters in <b>-ium</b> also have gen. <i>-iī / -ī</i>.</li>
+        <li>Feminine <b>-us</b> nouns: trees, cities, some islands (<i>pīnus, Corinthus, humus</i>). Neuter <b>-us</b>: <i>vulgus, vīrus, pelagus</i>.</li>
+        <li>Locative singular <b>-ī</b> (<i>Corinthī, humī</i>), plural <b>-īs</b> (<i>Delphīs</i>). For <i>deus</i> see Irregular nouns.</li>
+      </ul></div>
+    </div>
+  </details>
+
+  <details class="card" id="d3" style="--accent:var(--d3)">
+    <summary><span class="badge">III</span> Third declension <small>rēx, rēgis · corpus, -oris · cīvis · mare · gen. sg. -is · all genders</small></summary>
+    <div class="body">
+      <div class="cap"><b>A. Consonant stems</b><span>gen. pl. -um; neuter nom./acc. pl. -a</span></div>
+      <div data-r="d3c"></div>
+      <div class="cap"><b>B. i-stems</b><span>gen. pl. -ium; acc. pl. -ēs or -īs; neuter abl. sg. -ī, pl. -ia</span></div>
+      <div data-r="d3i"></div>
+      <div class="note"><b>Which nouns are i-stems?</b><ul>
+        <li><b>Parisyllabic</b> nouns in <i>-is, -ēs</i> (same number of syllables in nom. and gen.): <i>cīvis, nāvis, hostis, nūbēs</i>.</li>
+        <li><b>Monosyllables whose stem ends in two consonants</b>: <i>urbs, mōns, nox, ars, pars, dēns</i>.</li>
+        <li><b>Neuters in -e, -al, -ar</b>: <i>mare, animal, exemplar</i> (“pure” i-stems — abl. sg. -ī, pl. -ia).</li>
+        <li>A few have acc. <b>-im</b>, abl. <b>-ī</b> in the singular: <i>turris, sitis, puppis, febris, vīs, Tiberis</i>.</li>
+        <li>Exceptions with gen. pl. <b>-um</b>: <i>pater, māter, frāter, canis, iuvenis, senex</i>.</li>
+      </ul>
+      <b>Gender rules of thumb</b><ul>
+        <li><b>Masculine</b>: -or, -ōs, -er, -ēs/-es (gen. -itis, -idis): <i>amor, mōs, ōrdō</i>, persons.</li>
+        <li><b>Feminine</b>: -tās, -tūs, -tūdō, -tiō/-siō, -x, -is: <i>cīvitās, virtūs, multitūdō, nātiō, lēx</i>.</li>
+        <li><b>Neuter</b>: -men, -us (gen. -oris/-eris), -e, -al, -ar, -c, -t: <i>nōmen, corpus, genus, mare, lac, caput</i>.</li>
+      </ul>Locative: <i>Carthāgine / Carthāginī</i>, <i>rūrī</i>.</div>
+    </div>
+  </details>
+
+  <details class="card" id="d4" style="--accent:var(--d4)">
+    <summary><span class="badge">IV</span> Fourth declension <small>frūctus, -ūs · cornū, -ūs · gen. sg. -ūs</small></summary>
+    <div class="body">
+      <div data-r="d4"></div>
+      <div class="note"><ul>
+        <li>Nouns in <b>-us</b> are mostly masculine; feminine: <i>manus, domus, Īdūs, porticus, tribus</i>. Nouns in <b>-ū</b> are neuter (<i>cornū, genū, gelū</i>).</li>
+        <li>Dat. sg. <b>-ū</b> occurs for <b>-uī</b>. Some have dat./abl. pl. <b>-ubus</b>: <i>lacus, artus, partus, tribus, arcus, specus</i>.</li>
+        <li><i>domus</i> mixes 2nd and 4th declension forms — see Irregular nouns.</li>
+      </ul></div>
+    </div>
+  </details>
+
+  <details class="card" id="d5" style="--accent:var(--d5)">
+    <summary><span class="badge">V</span> Fifth declension <small>diēs, diēī · rēs, reī · gen. sg. -eī / -ēī · mostly feminine</small></summary>
+    <div class="body">
+      <div data-r="d5"></div>
+      <div class="note"><ul>
+        <li>Gen./dat. sg. <b>-ēī</b> after a vowel (<i>diēī</i>), <b>-eī</b> after a consonant (<i>reī, fideī</i>).</li>
+        <li>All are feminine except <i>diēs</i> (usually m.; f. for an appointed day) and <i>merīdiēs</i> (m.).</li>
+        <li>Only <i>diēs</i> and <i>rēs</i> are fully declined in the plural; <i>spēs, aciēs, faciēs, seriēs</i> have nom./acc. pl. only; <i>fidēs</i> has no plural.</li>
+      </ul></div>
+    </div>
+  </details>
+
+  <details class="card" id="dirr" style="--accent:var(--dx)">
+    <summary><span class="badge">!</span> Irregular nouns <small>deus · domus · vīs · Iuppiter</small></summary>
+    <div class="body">
+      <div data-r="dirr"></div>
+      <div class="note"><ul>
+        <li><i>domus</i>: locative <b>domī</b> “at home”; <i>domum</i> “homeward”, <i>domō</i> “from home” (no preposition).</li>
+        <li><i>vīs</i> “force” (sg.) vs. <i>vīrēs</i> “strength” (pl.) — do not confuse with <i>vir, virī</i> “man”.</li>
+        <li>Other irregulars: <i>bōs, bovis</i> (gen. pl. <i>boum</i>, dat./abl. <i>bōbus/būbus</i>); <i>senex, senis</i>; <i>iter, itineris</i>; <i>caro, carnis</i>; indeclinable <i>nihil, fās, nefās</i>.</li>
+      </ul></div>
+    </div>
+  </details>
+</section>
+
+<!-- ============ ADJECTIVES ============ -->
+<section class="sec" id="adjectives" style="--accent:var(--adj)">
+  <h2>Adjectives &amp; adverbs <small>Adiectīva et adverbia</small></h2>
+
+  <details class="card" id="adj12" style="--accent:var(--adj)">
+    <summary><span class="badge">1/2</span> First / second declension adjectives <small>bonus, -a, -um · pulcher, -chra, -chrum</small></summary>
+    <div class="body">
+      <div class="grid">
+        <div><div class="cap"><b>bonus, bona, bonum</b><span>good</span></div><div data-r="bonus"></div></div>
+        <div><div class="cap"><b>pulcher, pulchra, pulchrum</b><span>beautiful</span></div><div data-r="pulcher"></div></div>
+      </div>
+      <div class="note">Like <i>pulcher</i> (drop <i>e</i>): <i>aeger, niger, noster, vester, sacer</i>. Keep <i>e</i> (like <i>līber, lībera, līberum</i>): <i>miser, asper, tener, liber</i>. Possessives <i>meus, tuus, suus</i> are declined like <i>bonus</i> (voc. m. sg. of <i>meus</i> = <b>mī</b>).</div>
+      <details class="sub">
+        <summary>“UNUS NAUTA” adjectives — gen. sg. -īus, dat. sg. -ī</summary>
+        <div class="body">
+          <div class="cap"><b>sōlus, sōla, sōlum</b><span>alone, only</span></div>
+          <div data-r="solus"></div>
+          <div class="note"><b>U</b>llus · <b>N</b>ūllus · <b>U</b>nus · <b>S</b>ōlus · <b>N</b>euter · <b>A</b>lius · <b>U</b>ter · <b>T</b>ōtus · <b>A</b>lter. Plural is regular (like <i>bonus</i>). <i>alius</i> has neuter <b>aliud</b>; its genitive is usually supplied by <i>alterīus</i>. <i>uter, neuter, alter</i> are declined like <i>pulcher/līber</i> (<i>utrīus, neutrīus, alterīus</i>).</div>
+        </div>
+      </details>
+    </div>
+  </details>
+
+  <details class="card" id="adj3" style="--accent:var(--adj)">
+    <summary><span class="badge">3</span> Third declension adjectives <small>ācer, ācris, ācre · omnis, omne · ingēns, -entis</small></summary>
+    <div class="body">
+      <div class="grid">
+        <div><div class="cap"><b>ācer, ācris, ācre</b><span>three terminations · sharp</span></div><div data-r="acer"></div></div>
+        <div><div class="cap"><b>omnis, omne</b><span>two terminations · all, every</span></div><div data-r="omnis"></div></div>
+        <div><div class="cap"><b>ingēns, gen. ingentis</b><span>one termination · huge</span></div><div data-r="ingens"></div></div>
+      </div>
+      <div class="note"><ul>
+        <li>3rd-declension adjectives are <b>i-stems</b>: abl. sg. <b>-ī</b>, gen. pl. <b>-ium</b>, neut. pl. <b>-ia</b>.</li>
+        <li>Three terminations: <i>ācer, celer, alacer, equester, salūber</i>. Two: <i>omnis, fortis, brevis, facilis, gravis</i>. One: <i>ingēns, potēns, fēlīx, audāx, sapiēns, vetus</i>.</li>
+        <li><b>Present participles</b> (<i>amāns, amantis</i>) decline like <i>ingēns</i> but take abl. sg. <b>-e</b> when used verbally (esp. in ablative absolutes), <b>-ī</b> when used as adjectives.</li>
+        <li>Consonant-stem exceptions (abl. -e, gen. pl. -um, neut. pl. -a): <i>vetus, pauper, dīves, prīnceps, particeps</i>, and all comparatives.</li>
+      </ul></div>
+    </div>
+  </details>
+
+  <details class="card" id="comp" style="--accent:var(--adj)">
+    <summary><span class="badge">&gt;</span> Comparison of adjectives &amp; adverbs <small>-ior / -issimus · irregular forms · adverb formation</small></summary>
+    <div class="body">
+      <div class="grid">
+        <div><div class="cap"><b>Comparative: fortior, fortius</b><span>braver (consonant stem!)</span></div><div data-r="fortior"></div></div>
+        <div><div class="cap"><b>plūs</b><span>more (neut. noun in sg.; adjective in pl.)</span></div><div data-r="plus"></div></div>
+      </div>
+      <div class="cap"><b>Degrees of comparison</b><span>superlatives decline like bonus</span></div>
+      <div data-r="comptable"></div>
+      <div class="note"><b>Rules</b><ul>
+        <li>Regular: stem + <b>-ior, -ius</b> / <b>-issimus</b> (<i>altus → altior → altissimus</i>).</li>
+        <li>Adjectives in <b>-er</b>: superlative <b>-errimus</b> (<i>pulcherrimus, ācerrimus, miserrimus</i>).</li>
+        <li>Six in <b>-ilis</b> take <b>-illimus</b>: <i>facilis, difficilis, similis, dissimilis, gracilis, humilis</i>.</li>
+        <li>Adjectives in <b>-eus, -ius, -uus</b> use <b>magis / maximē</b> (<i>idōneus, magis idōneus, maximē idōneus</i>).</li>
+        <li><b>Adverbs</b> from 1st/2nd decl.: stem + <b>-ē</b> (<i>lātē, miserē</i>; some <b>-ō</b>: <i>subitō, prīmō</i>). From 3rd decl.: <b>-iter</b> (<i>fortiter, ācriter</i>), <b>-nt- stems -er</b> (<i>sapienter</i>), sometimes neut. acc. (<i>facile</i>). Comparative adverb = neut. acc. sg. of the comparative (<b>-ius</b>); superlative <b>-issimē</b>.</li>
+        <li>Comparison: <i>quam</i> + same case, or ablative of comparison (<i>fortior patre</i>); <i>quam</i> + superlative = “as … as possible”.</li>
+      </ul></div>
+    </div>
+  </details>
+</section>
+
+<!-- ============ PRONOUNS ============ -->
+<section class="sec" id="pronouns" style="--accent:var(--pro)">
+  <h2>Pronouns &amp; numerals <small>Prōnōmina et numerī</small></h2>
+
+  <details class="card" id="pers" style="--accent:var(--pro)">
+    <summary><span class="badge">P</span> Personal &amp; reflexive pronouns <small>ego · tū · suī</small></summary>
+    <div class="body">
+      <div data-r="pers"></div>
+      <div class="note"><ul>
+        <li>No 3rd-person personal pronoun: use <i>is, ea, id</i> (or <i>ille, hic</i>). The <b>reflexive</b> <i>suī, sibi, sē</i> refers back to the subject (“himself, herself, themselves”).</li>
+        <li><i>cum</i> is attached: <b>mēcum, tēcum, sēcum, nōbīscum, vōbīscum</b>.</li>
+        <li><i>nostrum, vestrum</i> = partitive (“of us”: <i>ūnus nostrum</i>); <i>nostrī, vestrī</i> = objective (<i>memor nostrī</i>).</li>
+        <li>Possessive adjectives: <i>meus, tuus, suus</i> (like <i>bonus</i>); <i>noster, vester</i> (like <i>pulcher</i>). For a non-reflexive “his/her/their” use <b>eius, eōrum, eārum</b>.</li>
+      </ul></div>
+    </div>
+  </details>
+
+  <details class="card" id="demo" style="--accent:var(--pro)">
+    <summary><span class="badge">D</span> Demonstrative &amp; intensive pronouns <small>is · hic · ille · iste · ipse · īdem</small></summary>
+    <div class="body">
+      <details class="sub" open><summary>is, ea, id — this, that; he, she, it</summary><div class="body"><div data-r="is"></div></div></details>
+      <details class="sub"><summary>hic, haec, hoc — this (near me)</summary><div class="body"><div data-r="hic"></div></div></details>
+      <details class="sub"><summary>ille, illa, illud — that (over there); the famous</summary><div class="body"><div data-r="ille"></div></div></details>
+      <details class="sub"><summary>iste, ista, istud — that (of yours; often contemptuous)</summary><div class="body"><div data-r="iste"></div></div></details>
+      <details class="sub"><summary>ipse, ipsa, ipsum — -self (intensive); the very</summary><div class="body"><div data-r="ipse"></div></div></details>
+      <details class="sub"><summary>īdem, eadem, idem — the same</summary><div class="body"><div data-r="idem"></div>
+        <div class="note"><i>īdem</i> = <i>is</i> + <i>-dem</i>; <b>m</b> becomes <b>n</b> before <i>-dem</i> (<i>eundem, eōrundem</i>), and <i>isdem → īdem, iddem → idem</i>.</div></div></details>
+      <div class="note">Shared pattern: gen. sg. <b>-īus</b> (<i>illīus, ipsīus</i>; <i>eius, huius</i>), dat. sg. <b>-ī</b> (<i>illī, eī, huic</i>). Neuter nom./acc. sg. <b>-d</b> (<i>id, illud, istud, quod</i>) — but <i>ipsum</i>.</div>
+    </div>
+  </details>
+
+  <details class="card" id="rel" style="--accent:var(--pro)">
+    <summary><span class="badge">Q</span> Relative &amp; interrogative pronouns <small>quī, quae, quod · quis, quid</small></summary>
+    <div class="body">
+      <div class="grid">
+        <div><div class="cap"><b>quī, quae, quod</b><span>who, which, that (relative; also interrog. adjective “which?”)</span></div><div data-r="qui"></div></div>
+        <div><div class="cap"><b>quis, quid</b><span>who? what? (interrogative pronoun)</span></div><div data-r="quis"></div></div>
+      </div>
+      <div class="note"><ul>
+        <li>The relative agrees with its antecedent in <b>gender and number</b>; its <b>case</b> depends on its role in its own clause.</li>
+        <li><i>quōcum, quācum, quibuscum</i> (“with whom”); old abl. <b>quī</b> (“how?”); <i>quibus</i> also <i>quīs</i>.</li>
+      </ul></div>
+    </div>
+  </details>
+
+  <details class="card" id="indef" style="--accent:var(--pro)">
+    <summary><span class="badge">∃</span> Indefinite pronouns <small>quīdam · aliquis · quisque · quisquam · nēmō …</small></summary>
+    <div class="body">
+      <div class="cap"><b>quīdam, quaedam, quiddam / quoddam</b><span>a certain (person/thing)</span></div>
+      <div data-r="quidam"></div>
+      <div data-r="indeflist"></div>
+    </div>
+  </details>
+
+  <details class="card" id="nums" style="--accent:var(--num)">
+    <summary><span class="badge">#</span> Numerals <small>cardinals · ordinals · adverbs · declined numbers</small></summary>
+    <div class="body">
+      <div data-r="numlist"></div>
+      <div class="grid">
+        <div><div class="cap"><b>ūnus, ūna, ūnum</b><span>one</span></div><div data-r="unus"></div></div>
+        <div><div class="cap"><b>duo, duae, duo · trēs, tria · mīlia</b><span>two · three · thousands</span></div><div data-r="duo"></div></div>
+      </div>
+      <div class="note">Cardinals 4–100 are indeclinable; 200–900 decline like the plural of <i>bonus</i> (<i>ducentī, -ae, -a</i>). <i>mīlle</i> is an indeclinable adjective; <i>mīlia</i> is a neuter noun taking the genitive (<i>tria mīlia mīlitum</i>). Ordinals decline like <i>bonus</i>.</div>
+    </div>
+  </details>
+</section>
+
+<!-- ============ VERBS ============ -->
+<section class="sec" id="verbs" style="--accent:var(--vb)">
+  <h2>Verbs <small>Coniugātiōnēs</small></h2>
+
+  <details class="card" id="vbasics" style="--accent:var(--vb)">
+    <summary><span class="badge">⚙</span> How Latin verbs work <small>personal endings · how tenses are built</small></summary>
+    <div class="body">
+      <div class="cap"><b>Personal endings</b></div>
+      <div data-r="persend"></div>
+      <div class="cap"><b>Tense formation</b><span>three stems → all forms</span></div>
+      <div data-r="tensebuild"></div>
+      <div class="note"><ul>
+        <li><b>Present stem</b> (infinitive minus <i>-re</i>) → present, imperfect, future; present subjunctive &amp; imperative; present participle, gerund(ive).</li>
+        <li><b>Perfect stem</b> (3rd principal part minus <i>-ī</i>) → all perfect-system active forms.</li>
+        <li><b>Supine / participial stem</b> (4th part minus <i>-um</i>) → perfect passive participle, future active participle, perfect passive tenses.</li>
+        <li>Present subjunctive vowel mnemonic: “w<b>e</b> f<b>ea</b>r <b>a</b> l<b>ia</b>r” → 1st -<b>e</b>-, 2nd -<b>ea</b>-, 3rd -<b>a</b>-, 3rd-iō/4th -<b>ia</b>-.</li>
+      </ul></div>
+    </div>
+  </details>
+
+  <details class="card" id="vpp" style="--accent:var(--vb)">
+    <summary><span class="badge">PP</span> Principal parts &amp; model verbs <small>amō · moneō · regō · capiō · audiō</small></summary>
+    <div class="body"><div data-r="pp"></div>
+      <div class="note">Many verbs list the perfect passive participle (<i>amātus</i>) instead of the supine (<i>amātum</i>) as the 4th part. Intransitive verbs may have a future active participle instead (<i>veniō, venīre, vēnī, ventum</i>; <i>sum … futūrus</i>).</div></div>
+  </details>
+
+  <details class="card" id="indA" style="--accent:var(--vb)" open>
+    <summary><span class="badge">IA</span> Indicative — active <small>six tenses, all conjugations side by side</small></summary>
+    <div class="body"><div data-r="indA"></div>
+      <div class="note">Perfect 3rd pl. also <b>-ēre</b> (<i>amāvēre</i>). Syncopated perfects of <i>-v-</i> stems are common: <i>amāstī</i> (= amāvistī), <i>amārunt</i> (= amāvērunt), <i>audiit</i> (= audīvit), <i>audīsse</i>.</div></div>
+  </details>
+
+  <details class="card" id="indP" style="--accent:var(--vb)">
+    <summary><span class="badge">IP</span> Indicative — passive <small>“I am loved” … perfect system with participle + sum</small></summary>
+    <div class="body"><div data-r="indP"></div>
+      <div class="note">2nd sg. passive also ends in <b>-re</b> (<i>amāris = amāre, amābāris = amābāre</i>). In the perfect system the participle agrees with the subject: <i>amātus, -a, -um est</i>; <i>amātī, -ae, -a sunt</i>.</div></div>
+  </details>
+
+  <details class="card" id="subA" style="--accent:var(--vb)">
+    <summary><span class="badge">SA</span> Subjunctive — active <small>present · imperfect · perfect · pluperfect</small></summary>
+    <div class="body"><div data-r="subA"></div>
+      <div class="note">Translation depends on the construction (purpose, result, indirect question, <i>cum</i>-clauses, wishes, exhortations: <i>amēmus</i> “let us love”). Imperfect subj. = present active infinitive + endings; pluperfect subj. = perfect active infinitive + endings.</div></div>
+  </details>
+
+  <details class="card" id="subP" style="--accent:var(--vb)">
+    <summary><span class="badge">SP</span> Subjunctive — passive <small>present · imperfect · perfect · pluperfect</small></summary>
+    <div class="body"><div data-r="subP"></div></div>
+  </details>
+
+  <details class="card" id="imper" style="--accent:var(--vb)">
+    <summary><span class="badge">!</span> Imperative <small>commands: amā! amāte! · future imperative · passive</small></summary>
+    <div class="body"><div data-r="imper"></div>
+      <div class="note"><ul>
+        <li>Short imperatives: <b>dīc, dūc, fac, fer</b> (from <i>dīcō, dūcō, faciō, ferō</i>); compounds usually likewise (<i>ēdūc</i>, but <i>perfice</i>).</li>
+        <li>Negative command: <b>nōlī / nōlīte</b> + infinitive (<i>nōlī tangere</i> “don't touch”), or <i>nē</i> + perfect subjunctive.</li>
+        <li>The future imperative is found mainly in laws, contracts and formal instructions.</li>
+      </ul></div></div>
+  </details>
+
+  <details class="card" id="nonfin" style="--accent:var(--vb)">
+    <summary><span class="badge">∞</span> Infinitives, participles, gerund &amp; supine <small>non-finite forms</small></summary>
+    <div class="body"><div data-r="nonfin"></div>
+      <div class="note"><ul>
+        <li>Participles decline: present like <i>ingēns</i>; perfect, future and gerundive like <i>bonus</i>. Latin has <b>no perfect active</b> (except deponents) and <b>no present passive</b> participle.</li>
+        <li><b>Gerund</b> = verbal noun (“loving”), only gen., dat., acc., abl. sg.: <i>amandī, amandō, amandum, amandō</i>. <b>Gerundive</b> = verbal adjective (“to be loved”): <i>Carthāgō dēlenda est</i>.</li>
+        <li><b>Supine</b> in <i>-um</i> expresses purpose after verbs of motion (<i>spectātum veniunt</i>); in <i>-ū</i> it is used with adjectives (<i>mīrābile dictū</i>).</li>
+      </ul></div></div>
+  </details>
+
+  <details class="card" id="syn" style="--accent:var(--vb)">
+    <summary><span class="badge">☰</span> Full synopsis by verb <small>choose one model verb and see every finite form</small></summary>
+    <div class="body">
+      <div class="tabs" id="synTabs"></div>
+      <div id="synBody"></div>
+    </div>
+  </details>
+
+  <details class="card" id="dep" style="--accent:var(--dep)">
+    <summary><span class="badge">Dep</span> Deponent &amp; semi-deponent verbs <small>passive form, active meaning: hortor · vereor · sequor · patior · potior</small></summary>
+    <div class="body">
+      <div data-r="deppp"></div>
+      <details class="sub"><summary>Indicative (all tenses)</summary><div class="body" style="--accent:var(--dep)"><div data-r="depInd"></div></div></details>
+      <details class="sub"><summary>Subjunctive (all tenses)</summary><div class="body" style="--accent:var(--dep)"><div data-r="depSub"></div></div></details>
+      <details class="sub"><summary>Imperative, infinitives, participles, gerund</summary><div class="body" style="--accent:var(--dep)"><div data-r="depNF"></div></div></details>
+      <div class="note"><ul>
+        <li>Deponents use <b>passive forms with active meaning</b> (<i>hortātur</i> “he urges”). But they keep <b>active-form</b> present &amp; future participles, future infinitive, gerund and supine — and the <b>gerundive stays passive in meaning</b> (<i>hortandus</i> “to be urged”).</li>
+        <li>The perfect participle is <b>active</b> in meaning: <i>hortātus</i> “having urged”.</li>
+        <li><b>Semi-deponents</b> are active in the present system, deponent in the perfect: <i>audeō, audēre, ausus sum</i> (dare); <i>gaudeō, gaudēre, gāvīsus sum</i> (rejoice); <i>soleō, solēre, solitus sum</i> (be accustomed); <i>fīdō, fīdere, fīsus sum</i> (trust).</li>
+        <li>Common deponents: <i>arbitror, cōnor, mīror, moror</i> (1st); <i>polliceor, fateor</i> (2nd); <i>loquor, nāscor, proficīscor, ūtor, fruor, fungor, vescor</i> (3rd); <i>gradior, morior, ēgredior</i> (3rd-iō); <i>orior, experior, mentior</i> (4th).</li>
+      </ul></div>
+    </div>
+  </details>
+</section>
+
+<!-- ============ IRREGULAR VERBS ============ -->
+<section class="sec" id="irregular" style="--accent:var(--irr)">
+  <h2>Irregular verbs <small>Verba anōmala</small></h2>
+  <div id="v-sum"></div>
+  <details class="card" style="--accent:var(--irr)"><summary><span class="badge">sum</span> sum, esse, fuī, futūrus <small>be</small></summary><div class="body"><div data-r="irr:sum"></div></div></details>
+  <details class="card" style="--accent:var(--irr)"><summary><span class="badge">pos</span> possum, posse, potuī <small>be able, can</small></summary><div class="body"><div data-r="irr:possum"></div></div></details>
+  <div id="v-volo"></div>
+  <details class="card" style="--accent:var(--irr)"><summary><span class="badge">vol</span> volō, velle, voluī <small>want, wish</small></summary><div class="body"><div data-r="irr:volo"></div></div></details>
+  <details class="card" style="--accent:var(--irr)"><summary><span class="badge">nōl</span> nōlō, nōlle, nōluī <small>not want, be unwilling</small></summary><div class="body"><div data-r="irr:nolo"></div></div></details>
+  <details class="card" style="--accent:var(--irr)"><summary><span class="badge">māl</span> mālō, mālle, māluī <small>prefer</small></summary><div class="body"><div data-r="irr:malo"></div></div></details>
+  <div id="v-eo"></div>
+  <details class="card" style="--accent:var(--irr)"><summary><span class="badge">eō</span> eō, īre, iī (īvī), itum <small>go</small></summary><div class="body"><div data-r="irr:eo"></div></div></details>
+  <details class="card" style="--accent:var(--irr)"><summary><span class="badge">fer</span> ferō, ferre, tulī, lātum <small>carry, bear — active &amp; passive</small></summary><div class="body"><div data-r="irr:fero"></div></div></details>
+  <details class="card" style="--accent:var(--irr)"><summary><span class="badge">fīō</span> fīō, fierī, factus sum <small>become, happen; be made (passive of faciō)</small></summary><div class="body"><div data-r="irr:fio"></div></div></details>
+  <details class="card" id="v-def" style="--accent:var(--irr)"><summary><span class="badge">∅</span> Defective &amp; impersonal verbs <small>ōdī · meminī · coepī · inquam · āiō · licet …</small></summary><div class="body"><div data-r="defective"></div></div></details>
+</section>
+
+<footer>Tabula Grammatica Latina · forms follow standard classical usage (Allen &amp; Greenough / Wheelock conventions). Macrons mark long vowels.</footer>
+</main>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const W = s => s.trim().split(/\s+/).map(x => x.replace(/_/g, ' '));
+const pre = (p, a) => a.map(x => p + x);
+/* "stem|ending" → stem + coloured ending; "/" separates alternatives */
+const fmt = s => (s == null ? '' : String(s).split('/').map(p => p.replace(/\|([^\s,();]+)/g, '<span class="e">$1</span>')).join(' / '));
+const CASES = ['Nom.', 'Gen.', 'Dat.', 'Acc.', 'Abl.', 'Voc.'], C5 = CASES.slice(0, 5);
+const PL = ['1st <small>ego</small>', '2nd <small>tū</small>', '3rd <small>is, ea, id</small>', '1st <small>nōs</small>', '2nd <small>vōs</small>', '3rd <small>eī, eae, ea</small>'];
+
+function groupTable(heads, groups, cls = [], extra = '') {
+  const n = heads.length;
+  let h = `<div class="tw"><table class="para ${extra}"><thead><tr><th></th>${heads.map((x, i) => `<th class="${cls[i] || ''}">${x}</th>`).join('')}</tr></thead><tbody>`;
+  for (const g of groups) {
+    if (g.label) h += `<tr class="grp"><td colspan="${n + 1}">${g.label}</td></tr>`;
+    for (const r of g.rows) h += `<tr><th class="rl">${r[0]}</th>${r.slice(1).map((c, i) => `<td class="${cls[i] || ''}">${fmt(c)}</td>`).join('')}</tr>`;
+  }
+  return h + '</tbody></table></div>';
+}
+function caseTable(heads, cols, cls = [], cases = CASES) {
+  const groups = [];
+  for (const [k, lab] of [['sg', 'Singular'], ['pl', 'Plural']]) {
+    if (!cols.some(c => c && c[k])) continue;
+    groups.push({ label: lab, rows: cases.map((cs, i) => [cs, ...cols.map(c => (c[k] ? c[k][i] : ''))]) });
+  }
+  return groupTable(heads, groups, cls);
+}
+function personTable(heads, cols, cls = []) {
+  return groupTable(heads, [
+    { label: 'Singular', rows: [0, 1, 2].map(i => [PL[i], ...cols.map(c => c[i])]) },
+    { label: 'Plural', rows: [3, 4, 5].map(i => [PL[i], ...cols.map(c => c[i])]) }], cls);
+}
+/* noun/adjective builder: tokens are endings; "=form" = literal full form */
+function dec(stem, sg, pl) {
+  const f = t => t.split('/').map(x => (x.startsWith('=') ? x.slice(1) : stem + '|' + x)).join('/');
+  return { sg: sg ? W(sg).map(f) : null, pl: pl ? W(pl).map(f) : null };
+}
+const pc = (sg, pl) => ({ sg: sg ? W(sg) : null, pl: pl ? W(pl) : null });
+const kv = rows => `<table class="kv">${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>`;
+const MFN = ['Masculine', 'Feminine', 'Neuter'];
+
+const R = {};
+
+/* ---------- OVERVIEW ---------- */
+R.overview = () => caseTable(
+  ['1st', '2nd m.', '2nd n.', '3rd m./f.', '3rd n.', '4th m./f.', '4th n.', '5th'],
+  [pc('|a |ae |ae |am |ā |a', '|ae |ārum |īs |ās |īs |ae'),
+   pc('|us/|er |ī |ō |um |ō |e/|er', '|ī |ōrum |īs |ōs |īs |ī'),
+   pc('|um |ī |ō |um |ō |um', '|a |ōrum |īs |a |īs |a'),
+   pc('(various) |is |ī |em |e =_nom.', '|ēs |um/|ium |ibus |ēs/|īs |ibus |ēs'),
+   pc('(various) |is |ī =_nom. |e/|ī =_nom.', '|a/|ia |um/|ium |ibus |a/|ia |ibus |a/|ia'),
+   pc('|us |ūs |uī |um |ū |us', '|ūs |uum |ibus |ūs |ibus |ūs'),
+   pc('|ū |ūs |ū |ū |ū |ū', '|ua |uum |ibus |ua |ibus |ua'),
+   pc('|ēs |eī/|ēī |eī/|ēī |em |ē |ēs', '|ēs |ērum |ēbus |ēs |ēbus |ēs')],
+  ['k-d1', 'k-d2', 'k-d2', 'k-d3', 'k-d3', 'k-d4', 'k-d4', 'k-d5']);
+
+/* ---------- NOUNS ---------- */
+const A1 = ['a ae ae am ā a', 'ae ārum īs ās īs ae'];
+R.d1 = () => caseTable(['<b>puella</b>, -ae <i>f.</i> girl', '<b>nauta</b>, -ae <i>m.</i> sailor'],
+  [dec('puell', ...A1), dec('naut', ...A1)], ['k-d1', 'k-d1']);
+const O2 = 'ī ōrum īs ōs īs ī';
+R.d2 = () => caseTable(['<b>dominus</b>, -ī <i>m.</i> master', '<b>puer</b>, -ī <i>m.</i> boy', '<b>ager</b>, agrī <i>m.</i> field', '<b>fīlius</b>, -iī <i>m.</i> son', '<b>bellum</b>, -ī <i>n.</i> war'],
+  [dec('domin', 'us ī ō um ō e', O2), dec('puer', '=puer ī ō um ō =puer', O2), dec('agr', '=ager ī ō um ō =ager', O2),
+   dec('fīli', 'us ī/=fīlī ō um ō =fīlī', O2), dec('bell', 'um ī ō um ō um', 'a ōrum īs a īs a')], Array(5).fill('k-d2'));
+R.d3c = () => caseTable(['<b>rēx</b>, rēgis <i>m.</i> king', '<b>mīles</b>, -itis <i>m.</i> soldier', '<b>nōmen</b>, -inis <i>n.</i> name', '<b>corpus</b>, -oris <i>n.</i> body'],
+  [dec('rēg', '=rēx is ī em e =rēx', 'ēs um ibus ēs ibus ēs'), dec('mīlit', '=mīles is ī em e =mīles', 'ēs um ibus ēs ibus ēs'),
+   dec('nōmin', '=nōmen is ī =nōmen e =nōmen', 'a um ibus a ibus a'), dec('corpor', '=corpus is ī =corpus e =corpus', 'a um ibus a ibus a')], Array(4).fill('k-d3'));
+const I3 = 'ēs ium ibus ēs/īs ibus ēs';
+R.d3i = () => caseTable(['<b>cīvis</b>, -is <i>m./f.</i> citizen', '<b>urbs</b>, -is <i>f.</i> city', '<b>turris</b>, -is <i>f.</i> tower', '<b>mare</b>, -is <i>n.</i> sea', '<b>animal</b>, -ālis <i>n.</i> animal'],
+  [dec('cīv', 'is is ī em e is', I3), dec('urb', '=urbs is ī em e =urbs', I3), dec('turr', 'is is ī im ī is', 'ēs ium ibus īs/ēs ibus ēs'),
+   dec('mar', 'e is ī e ī e', 'ia ium ibus ia ibus ia'), dec('animāl', '=animal is ī =animal ī =animal', 'ia ium ibus ia ibus ia')], Array(5).fill('k-d3'));
+const U4 = ['us ūs uī um ū us', 'ūs uum ibus ūs ibus ūs'];
+R.d4 = () => caseTable(['<b>frūctus</b>, -ūs <i>m.</i> fruit', '<b>manus</b>, -ūs <i>f.</i> hand', '<b>cornū</b>, -ūs <i>n.</i> horn'],
+  [dec('frūct', ...U4), dec('man', ...U4), dec('corn', 'ū ūs ū ū ū ū', 'ua uum ibus ua ibus ua')], Array(3).fill('k-d4'));
+R.d5 = () => caseTable(['<b>diēs</b>, diēī <i>m.</i> day', '<b>rēs</b>, reī <i>f.</i> thing'],
+  [dec('di', 'ēs ēī ēī em ē ēs', 'ēs ērum ēbus ēs ēbus ēs'), dec('r', 'ēs eī eī em ē ēs', 'ēs ērum ēbus ēs ēbus ēs')], ['k-d5', 'k-d5']);
+R.dirr = () => caseTable(['<b>deus</b>, -ī <i>m.</i> god', '<b>domus</b>, -ūs <i>f.</i> house', '<b>vīs</b> <i>f.</i> force; pl. strength', '<b>Iuppiter</b>, Iovis <i>m.</i>'],
+  [dec('de', 'us ī ō um ō us', 'ī/=dī ōrum/um īs/=dīs ōs īs/=dīs ī/=dī'),
+   dec('dom', 'us ūs uī/ō um ō/ū us', 'ūs uum/ōrum ibus ōs/ūs ibus ūs'),
+   dec('vīr', '=vīs =(vīs) =(vī) =vim =vī =vīs', 'ēs ium ibus ēs/īs ibus ēs'),
+   dec('Iov', '=Iuppiter is ī em e =Iuppiter', null)], Array(4).fill('k-dx'));
+
+/* ---------- ADJECTIVES ---------- */
+function adj12(mNom, st, mVoc) {
+  return [dec(st, (mNom ? '=' + mNom : 'us') + ' ī ō um ō ' + (mVoc ? '=' + mVoc : 'e'), 'ī ōrum īs ōs īs ī'),
+          dec(st, ...A1), dec(st, 'um ī ō um ō um', 'a ōrum īs a īs a')];
+}
+const AK = Array(3).fill('k-adj');
+R.bonus = () => caseTable(MFN, adj12(null, 'bon'), AK);
+R.pulcher = () => caseTable(MFN, adj12('pulcher', 'pulchr', 'pulcher'), AK);
+R.solus = () => caseTable(MFN, [dec('sōl', 'us īus ī um ō e', O2), dec('sōl', 'a īus ī am ā a', 'ae ārum īs ās īs ae'), dec('sōl', 'um īus ī um ō um', 'a ōrum īs a īs a')], AK);
+R.acer = () => caseTable(['M.', 'F.', 'N.'], [dec('ācr', '=ācer is ī em ī =ācer', I3), dec('ācr', 'is is ī em ī is', I3), dec('ācr', 'e is ī e ī e', 'ia ium ibus ia ibus ia')], AK);
+R.omnis = () => caseTable(['M./F.', 'N.'], [dec('omn', 'is is ī em ī is', I3), dec('omn', 'e is ī e ī e', 'ia ium ibus ia ibus ia')], AK);
+R.ingens = () => caseTable(['M./F.', 'N.'], [dec('ingent', '=ingēns is ī em ī =ingēns', I3), dec('ingent', '=ingēns is ī =ingēns ī =ingēns', 'ia ium ibus ia ibus ia')], AK);
+R.fortior = () => caseTable(['M./F.', 'N.'], [dec('fortiōr', '=fortior is ī em e =fortior', 'ēs um ibus ēs ibus ēs'), dec('fortiōr', '=fortius is ī =fortius e =fortius', 'a um ibus a ibus a')], AK);
+R.plus = () => caseTable(['M./F.', 'N.'], [dec('plūr', null, 'ēs ium ibus ēs/īs ibus'), dec('plūr', '=plūs is =— =plūs e', 'a ium ibus a ibus')], AK, C5);
+R.comptable = () => groupTable(['Positive', 'Comparative', 'Superlative', 'Adverb (pos. · comp. · sup.)'], [
+  { label: 'Regular', rows: [
+    ['high', 'alt|us', 'alt|ior, alt|ius', 'alt|issimus', 'altē · altius · altissimē'],
+    ['brave', 'fort|is', 'fort|ior, fort|ius', 'fort|issimus', 'fortiter · fortius · fortissimē'],
+    ['beautiful', 'pulcher', 'pulchr|ior', 'pulcher|rimus', 'pulchrē · pulchrius · pulcherrimē'],
+    ['sharp', 'ācer', 'ācr|ior', 'ācer|rimus', 'ācriter · ācrius · ācerrimē'],
+    ['easy', 'facil|is', 'facil|ior', 'facil|limus', 'facile · facilius · facillimē'],
+    ['wise', 'sapiēns', 'sapient|ior', 'sapient|issimus', 'sapienter · sapientius · sapientissimē'],
+    ['suitable', 'idōneus', 'magis idōneus', 'maximē idōneus', '—']] },
+  { label: 'Irregular', rows: [
+    ['good', 'bonus', 'melior, melius', 'optimus', 'bene · melius · optimē'],
+    ['bad', 'malus', 'peior, peius', 'pessimus', 'male · peius · pessimē'],
+    ['great', 'magnus', 'maior, maius', 'maximus', 'magnopere · magis · maximē'],
+    ['small', 'parvus', 'minor, minus', 'minimus', 'parum · minus · minimē'],
+    ['much, many', 'multus', 'plūs (pl. plūrēs)', 'plūrimus', 'multum · plūs · plūrimum'],
+    ['high (above)', 'superus', 'superior', 'suprēmus/summus', '—'],
+    ['low (below)', 'īnferus', 'īnferior', 'īnfimus/īmus', '—'],
+    ['before', '(prae, prō)', 'prior', 'prīmus', '— · prius · prīmum/prīmō'],
+    ['near', '(prope)', 'propior', 'proximus', 'prope · propius · proximē'],
+    ['inner', '(intrā)', 'interior', 'intimus', '—'],
+    ['farther', '(ultrā)', 'ulterior', 'ultimus', '—'],
+    ['old', 'senex', 'senior', '(maximus nātū)', '—'],
+    ['young', 'iuvenis', 'iūnior', '(minimus nātū)', '—']] }], Array(4).fill('k-adj'));
+
+/* ---------- PRONOUNS ---------- */
+const PK = Array(3).fill('k-pro');
+R.pers = () => caseTable(['<b>ego</b> I / <b>nōs</b> we', '<b>tū</b> you / <b>vōs</b> you (pl.)', '<b>suī</b> himself, herself, itself, themselves'],
+  [pc('ego meī mihi/mihī mē mē', 'nōs nostrum/nostrī nōbīs nōs nōbīs'), pc('tū tuī tibi/tibī tē tē', 'vōs vestrum/vestrī vōbīs vōs vōbīs'),
+   pc('— suī sibi sē/sēsē sē/sēsē', '— suī sibi sē/sēsē sē/sēsē')], PK, C5);
+R.is = () => caseTable(MFN, [pc('is eius eī eum eō', 'eī/iī eōrum eīs/iīs eōs eīs/iīs'), pc('ea eius eī eam eā', 'eae eārum eīs/iīs eās eīs/iīs'), pc('id eius eī id eō', 'ea eōrum eīs/iīs ea eīs/iīs')], PK, C5);
+R.hic = () => caseTable(MFN, [pc('hic huius huic hunc hōc', 'hī hōrum hīs hōs hīs'), pc('haec huius huic hanc hāc', 'hae hārum hīs hās hīs'), pc('hoc huius huic hoc hōc', 'haec hōrum hīs haec hīs')], PK, C5);
+const illeLike = s => [dec(s, 'e īus ī um ō', 'ī ōrum īs ōs īs'), dec(s, 'a īus ī am ā', 'ae ārum īs ās īs'), dec(s, 'ud īus ī ud ō', 'a ōrum īs a īs')];
+R.ille = () => caseTable(MFN, illeLike('ill'), PK, C5);
+R.iste = () => caseTable(MFN, illeLike('ist'), PK, C5);
+R.ipse = () => caseTable(MFN, [dec('ips', 'e īus ī um ō', 'ī ōrum īs ōs īs'), dec('ips', 'a īus ī am ā', 'ae ārum īs ās īs'), dec('ips', 'um īus ī um ō', 'a ōrum īs a īs')], PK, C5);
+R.idem = () => caseTable(MFN, [pc('īdem eiusdem eīdem eundem eōdem', 'eīdem/īdem eōrundem eīsdem/īsdem eōsdem eīsdem/īsdem'),
+  pc('eadem eiusdem eīdem eandem eādem', 'eaedem eārundem eīsdem/īsdem eāsdem eīsdem/īsdem'),
+  pc('idem eiusdem eīdem idem eōdem', 'eadem eōrundem eīsdem/īsdem eadem eīsdem/īsdem')], PK, C5);
+const QPL = ['quī quōrum quibus quōs quibus', 'quae quārum quibus quās quibus', 'quae quōrum quibus quae quibus'];
+R.qui = () => caseTable(MFN, [pc('quī cuius cui quem quō', QPL[0]), pc('quae cuius cui quam quā', QPL[1]), pc('quod cuius cui quod quō', QPL[2])], PK, C5);
+R.quis = () => caseTable(['M./F.', 'N.'], [pc('quis cuius cui quem quō', 'quī/quae quōrum/quārum quibus quōs/quās quibus'), pc('quid cuius cui quid quō', QPL[2])], ['k-pro', 'k-pro'], C5);
+R.quidam = () => caseTable(MFN, [pc('quīdam cuiusdam cuidam quendam quōdam', 'quīdam quōrundam quibusdam quōsdam quibusdam'),
+  pc('quaedam cuiusdam cuidam quandam quādam', 'quaedam quārundam quibusdam quāsdam quibusdam'),
+  pc('quiddam/quoddam cuiusdam cuidam quiddam/quoddam quōdam', 'quaedam quōrundam quibusdam quaedam quibusdam')], PK, C5);
+R.indeflist = () => groupTable(['Pronoun (substantive)', 'Adjective', 'Meaning'], [{ label: 'Other indefinites — the quis/quī part declines as above', rows: [
+  ['aliquis', 'aliquis, aliquid', 'aliquī, aliqua, aliquod', 'someone, something; some'],
+  ['quis (after sī, nisi, num, nē)', 'quis, quid', 'quī, qua/quae, quod', 'anyone, anything'],
+  ['quisque', 'quisque, quidque', 'quisque, quaeque, quodque', 'each, every'],
+  ['quisquam', 'quisquam, quicquam/quidquam', '(ūllus)', 'anyone at all (in negative sentences)'],
+  ['quīcumque', 'quīcumque, quaecumque, quodcumque', '(same)', 'whoever, whatever'],
+  ['quisquis', 'quisquis, quidquid/quicquid', '—', 'whoever, whatever'],
+  ['quīvīs / quīlibet', 'quīvīs, quaevīs, quidvīs', 'quīvīs, quaevīs, quodvīs', 'anyone you like'],
+  ['uterque', 'uterque, utraque, utrumque', '(same)', 'each of two, both'],
+  ['nēmō', 'nēmō, nūllīus, nēminī, nēminem, nūllō', '—', 'no one'],
+  ['nihil', 'nihil (nīl), nūllīus reī, …', '—', 'nothing']] }], ['k-pro', 'k-pro', 'k-pro'], 'wrap');
+
+/* ---------- NUMERALS ---------- */
+R.numlist = () => groupTable(['Roman', 'Cardinal', 'Ordinal', 'Numeral adverb'], [{ label: 'Cardinal · ordinal · “how many times”', rows: [
+  ['1', 'I', 'ūnus, -a, -um', 'prīmus', 'semel'], ['2', 'II', 'duo, duae, duo', 'secundus / alter', 'bis'], ['3', 'III', 'trēs, tria', 'tertius', 'ter'],
+  ['4', 'IV', 'quattuor', 'quārtus', 'quater'], ['5', 'V', 'quīnque', 'quīntus', 'quīnquiēs'], ['6', 'VI', 'sex', 'sextus', 'sexiēs'],
+  ['7', 'VII', 'septem', 'septimus', 'septiēs'], ['8', 'VIII', 'octō', 'octāvus', 'octiēs'], ['9', 'IX', 'novem', 'nōnus', 'noviēs'],
+  ['10', 'X', 'decem', 'decimus', 'deciēs'], ['11', 'XI', 'ūndecim', 'ūndecimus', 'ūndeciēs'], ['12', 'XII', 'duodecim', 'duodecimus', 'duodeciēs'],
+  ['13', 'XIII', 'tredecim', 'tertius decimus', 'terdeciēs'], ['18', 'XVIII', 'duodēvīgintī', 'duodēvīcēsimus', 'duodēvīciēs'], ['19', 'XIX', 'ūndēvīgintī', 'ūndēvīcēsimus', 'ūndēvīciēs'],
+  ['20', 'XX', 'vīgintī', 'vīcēsimus', 'vīciēs'], ['21', 'XXI', 'vīgintī ūnus / ūnus et vīgintī', 'vīcēsimus prīmus', 'semel et vīciēs'],
+  ['30', 'XXX', 'trīgintā', 'trīcēsimus', 'trīciēs'], ['40', 'XL', 'quadrāgintā', 'quadrāgēsimus', 'quadrāgiēs'], ['50', 'L', 'quīnquāgintā', 'quīnquāgēsimus', 'quīnquāgiēs'],
+  ['100', 'C', 'centum', 'centēsimus', 'centiēs'], ['200', 'CC', 'ducentī, -ae, -a', 'ducentēsimus', 'ducentiēs'], ['500', 'D', 'quīngentī, -ae, -a', 'quīngentēsimus', 'quīngentiēs'],
+  ['1000', 'M', 'mīlle', 'mīllēsimus', 'mīliēs'], ['2000', 'MM', 'duo mīlia', 'bis mīllēsimus', 'bis mīliēs']] }], Array(4).fill('k-num'));
+R.unus = () => caseTable(MFN, [pc('ūnus ūnīus ūnī ūnum ūnō'), pc('ūna ūnīus ūnī ūnam ūnā'), pc('ūnum ūnīus ūnī ūnum ūnō')], Array(3).fill('k-num'), C5);
+R.duo = () => caseTable(['duo M.', 'duo F.', 'duo N.', 'trēs M./F.', 'trēs N.', 'mīlia N.'],
+  [pc(null, 'duo duōrum duōbus duōs/duo duōbus'), pc(null, 'duae duārum duābus duās duābus'), pc(null, 'duo duōrum duōbus duo duōbus'),
+   pc(null, 'trēs trium tribus trēs/trīs tribus'), pc(null, 'tria trium tribus tria tribus'), pc(null, 'mīlia mīlium mīlibus mīlia mīlibus')], Array(6).fill('k-num'), C5);
+
+/* ---------- VERBS: data ---------- */
+const CONJ = [
+  { k: 'c1', n: '1st', v: 'amō', pp: 'amō, amāre, amāvī, amātum', m: 'love', ps: 'am', pf: 'amāv', sp: 'amāt', ci: 0, id: '-āre' },
+  { k: 'c2', n: '2nd', v: 'moneō', pp: 'moneō, monēre, monuī, monitum', m: 'warn, advise', ps: 'mon', pf: 'monu', sp: 'monit', ci: 1, id: '-ēre; 1st sg. -eō' },
+  { k: 'c3', n: '3rd', v: 'regō', pp: 'regō, regere, rēxī, rēctum', m: 'rule', ps: 'reg', pf: 'rēx', sp: 'rēct', ci: 2, id: '-ere; 1st sg. -ō' },
+  { k: 'c3io', n: '3rd -iō', v: 'capiō', pp: 'capiō, capere, cēpī, captum', m: 'take, seize', ps: 'cap', pf: 'cēp', sp: 'capt', ci: 3, id: '-ere; 1st sg. -iō' },
+  { k: 'c4', n: '4th', v: 'audiō', pp: 'audiō, audīre, audīvī, audītum', m: 'hear', ps: 'aud', pf: 'audīv', sp: 'audīt', ci: 4, id: '-īre; 1st sg. -iō' }];
+const DEP = [
+  { k: 'c1', n: '1st', v: 'hortor', pp: 'hortor, hortārī, hortātus sum', m: 'urge, encourage', ps: 'hort', sp: 'hortāt', ci: 0 },
+  { k: 'c2', n: '2nd', v: 'vereor', pp: 'vereor, verērī, veritus sum', m: 'fear, respect', ps: 'ver', sp: 'verit', ci: 1 },
+  { k: 'c3', n: '3rd', v: 'sequor', pp: 'sequor, sequī, secūtus sum', m: 'follow', ps: 'sequ', sp: 'secūt', ci: 2 },
+  { k: 'c3io', n: '3rd -iō', v: 'patior', pp: 'patior, patī, passus sum', m: 'suffer, allow', ps: 'pat', sp: 'pass', ci: 3 },
+  { k: 'c4', n: '4th', v: 'potior', pp: 'potior, potīrī, potītus sum', m: 'gain possession of (+abl.)', ps: 'pot', sp: 'potīt', ci: 4 }];
+
+const BA = W('bam bās bat bāmus bātis bant'), BO = W('bō bis bit bimus bitis bunt'), AM = W('am ēs et ēmus ētis ent');
+const BAR = W('bar bāris bātur bāmur bāminī bantur'), BOR = W('bor beris bitur bimur biminī buntur'), AR = W('ar ēris ētur ēmur ēminī entur');
+const SA = W('am ās at āmus ātis ant'), SP = W('ar āris ātur āmur āminī antur'), EM = W('em ēs et ēmus ētis ent'), ER = W('er ēris ētur ēmur ēminī entur');
+const IM = W('im īs it īmus ītis int');
+const END = {
+  presA: [W('ō ās at āmus ātis ant'), W('eō ēs et ēmus ētis ent'), W('ō is it imus itis unt'), W('iō is it imus itis iunt'), W('iō īs it īmus ītis iunt')],
+  impfA: ['ā', 'ē', 'ē', 'iē', 'iē'].map(p => pre(p, BA)),
+  futA: [pre('ā', BO), pre('ē', BO), AM, pre('i', AM), pre('i', AM)],
+  presP: [W('or āris ātur āmur āminī antur'), W('eor ēris ētur ēmur ēminī entur'), W('or eris itur imur iminī untur'), W('ior eris itur imur iminī iuntur'), W('ior īris ītur īmur īminī iuntur')],
+  impfP: ['ā', 'ē', 'ē', 'iē', 'iē'].map(p => pre(p, BAR)),
+  futP: [pre('ā', BOR), pre('ē', BOR), AR, pre('i', AR), pre('i', AR)],
+  spresA: [EM, pre('e', SA), SA, pre('i', SA), pre('i', SA)],
+  simpfA: ['ār', 'ēr', 'er', 'er', 'īr'].map(p => pre(p, EM)),
+  spresP: [ER, pre('e', SP), SP, pre('i', SP), pre('i', SP)],
+  simpfP: ['ār', 'ēr', 'er', 'er', 'īr'].map(p => pre(p, ER))
+};
+const PF = W('ī istī it imus istis ērunt'), PLPF = W('eram erās erat erāmus erātis erant'), FP = W('erō eris erit erimus eritis erint');
+const SPF = W('erim eris erit erimus eritis erint'), SPLPF = W('issem issēs isset issēmus issētis issent');
+const SUM = W('sum es est sumus estis sunt'), ERAM = W('eram erās erat erāmus erātis erant'), ERO = W('erō eris erit erimus eritis erunt');
+const SIM = W('sim sīs sit sīmus sītis sint'), ESSEM = W('essem essēs esset essēmus essētis essent');
+const ppl = (sp, aux) => aux.map((a, i) => `${sp}|${i < 3 ? 'us' : 'ī'} ${a}`);
+
+function forms(c, t) {
+  switch (t) {
+    case 'perfA': return PF.map(e => c.pf + '|' + e);
+    case 'plpfA': return PLPF.map(e => c.pf + '|' + e);
+    case 'fpA': return FP.map(e => c.pf + '|' + e);
+    case 'sperfA': return SPF.map(e => c.pf + '|' + e);
+    case 'splpfA': return SPLPF.map(e => c.pf + '|' + e);
+    case 'perfP': return ppl(c.sp, SUM);
+    case 'plpfP': return ppl(c.sp, ERAM);
+    case 'fpP': return ppl(c.sp, ERO);
+    case 'sperfP': return ppl(c.sp, SIM);
+    case 'splpfP': return ppl(c.sp, ESSEM);
+    default: return END[t][c.ci].map(e => c.ps + '|' + e);
+  }
+}
+const T = {
+  indA: [['presA', 'Present', 'I love, am loving'], ['impfA', 'Imperfect', 'I was loving, used to love'], ['futA', 'Future', 'I shall love'],
+         ['perfA', 'Perfect', 'I loved, have loved'], ['plpfA', 'Pluperfect', 'I had loved'], ['fpA', 'Future Perfect', 'I shall have loved']],
+  indP: [['presP', 'Present', 'I am (being) loved'], ['impfP', 'Imperfect', 'I was being loved'], ['futP', 'Future', 'I shall be loved'],
+         ['perfP', 'Perfect', 'I was loved, have been loved'], ['plpfP', 'Pluperfect', 'I had been loved'], ['fpP', 'Future Perfect', 'I shall have been loved']],
+  subA: [['spresA', 'Present', 'may I love; let me love'], ['simpfA', 'Imperfect', 'I would love, might love'], ['sperfA', 'Perfect', 'I may have loved'], ['splpfA', 'Pluperfect', 'I would have loved']],
+  subP: [['spresP', 'Present', 'may I be loved'], ['simpfP', 'Imperfect', 'I would be loved'], ['sperfP', 'Perfect', 'I may have been loved'], ['splpfP', 'Pluperfect', 'I would have been loved']],
+  depInd: [['presP', 'Present', 'I urge'], ['impfP', 'Imperfect', 'I was urging'], ['futP', 'Future', 'I shall urge'],
+           ['perfP', 'Perfect', 'I urged, have urged'], ['plpfP', 'Pluperfect', 'I had urged'], ['fpP', 'Future Perfect', 'I shall have urged']],
+  depSub: [['spresP', 'Present', 'may I urge'], ['simpfP', 'Imperfect', 'I would urge'], ['sperfP', 'Perfect', 'I may have urged'], ['splpfP', 'Pluperfect', 'I would have urged']]
+};
+const vHeads = vs => vs.map(c => `${c.n} <span style="font-weight:400">· ${c.v}</span>`);
+const vCls = vs => vs.map(c => 'k-' + c.k);
+const tenseBlocks = (list, vs) => list.map(([k, t, g]) => `<div class="cap"><b>${t}</b><span>${g}</span></div>` + personTable(vHeads(vs), vs.map(c => forms(c, k)), vCls(vs))).join('');
+
+R.indA = () => tenseBlocks(T.indA, CONJ);
+R.indP = () => tenseBlocks(T.indP, CONJ);
+R.subA = () => tenseBlocks(T.subA, CONJ);
+R.subP = () => tenseBlocks(T.subP, CONJ);
+R.depInd = () => tenseBlocks(T.depInd, DEP);
+R.depSub = () => tenseBlocks(T.depSub, DEP);
+
+R.persend = () => groupTable(['Active', 'Passive', 'Perfect active'], [
+  { label: 'Singular', rows: [['1st', '|ō / |m', '|or / |r', '|ī'], ['2nd', '|s', '|ris / |re', '|istī'], ['3rd', '|t', '|tur', '|it']] },
+  { label: 'Plural', rows: [['1st', '|mus', '|mur', '|imus'], ['2nd', '|tis', '|minī', '|istis'], ['3rd', '|nt', '|ntur', '|ērunt / |ēre']] }], ['k-vb', 'k-vb', 'k-vb']);
+R.tensebuild = () => groupTable(['Built from', 'Tense sign', 'Example'], [
+  { label: 'Indicative', rows: [
+    ['Present', 'present stem + endings', '—', 'am|at, reg|it'],
+    ['Imperfect', 'present stem + -ba-', '|-bā- (3rd/4th -ēbā-)', 'amā|bat, regē|bat'],
+    ['Future (1st, 2nd)', 'present stem + -bi-', '|-bō, -bis … -bunt', 'amā|bit'],
+    ['Future (3rd, 4th)', 'present stem + -a- / -ē-', '|-am, -ēs … -ent', 'reg|et, audi|et'],
+    ['Perfect', 'perfect stem + perfect endings', '|-ī, -istī …', 'amāv|it'],
+    ['Pluperfect', 'perfect stem + -era-', '|-eram …', 'amāv|erat'],
+    ['Future perfect', 'perfect stem + -eri-', '|-erō, -eris …', 'amāv|erit'],
+    ['Perfect passive system', 'perf. passive participle + sum / eram / erō', '—', 'amātus est']] },
+  { label: 'Subjunctive', rows: [
+    ['Present', 'present stem with vowel change', '|-e- / -ea- / -a- / -ia-', 'am|et, mone|at, reg|at'],
+    ['Imperfect', 'present active infinitive + endings', '|-re-', 'amā|ret'],
+    ['Perfect', 'perfect stem + -eri-', '|-erim …', 'amāv|erit'],
+    ['Pluperfect', 'perfect active infinitive + endings', '|-isse-', 'amāv|isset']] }], ['k-vb', 'k-vb', 'k-vb'], 'wrap');
+
+R.pp = () => groupTable(['Model verb (principal parts)', 'Meaning', 'Identified by', 'Present stem', 'Perfect stem', 'Supine stem'],
+  [{ rows: CONJ.map(c => [`<span class="e k-${c.k}">${c.n}</span>`, c.pp, c.m, c.id, c.ps + '|' + { c1: 'ā', c2: 'ē', c3: 'e', c3io: 'e', c4: 'ī' }[c.k] + '-', c.pf + '-', c.sp + '-']) }],
+  ['', '', '', 'k-vb', 'k-vb', 'k-vb']);
+R.deppp = () => groupTable(['Deponent verb (principal parts)', 'Meaning'], [{ rows: DEP.map(c => [`<span class="e k-${c.k}">${c.n}</span>`, c.pp, c.m]) }], ['k-dep', 'k-dep']);
+
+const IMP = {
+  pa2s: ['ā', 'ē', 'e', 'e', 'ī'], pa2p: ['āte', 'ēte', 'ite', 'ite', 'īte'],
+  fa23s: ['ātō', 'ētō', 'itō', 'itō', 'ītō'], fa2p: ['ātōte', 'ētōte', 'itōte', 'itōte', 'ītōte'], fa3p: ['antō', 'entō', 'untō', 'iuntō', 'iuntō'],
+  pp2s: ['āre', 'ēre', 'ere', 'ere', 'īre'], pp2p: ['āminī', 'ēminī', 'iminī', 'iminī', 'īminī'],
+  fp23s: ['ātor', 'ētor', 'itor', 'itor', 'ītor'], fp3p: ['antor', 'entor', 'untor', 'iuntor', 'iuntor']
+};
+const row = (lab, vs, f) => [lab, ...vs.map(f)];
+const im = (k, vs) => c => c.ps + '|' + IMP[k][c.ci];
+R.imper = () => groupTable(vHeads(CONJ), [
+  { label: 'Present active', rows: [row('2nd sg. <small>love!</small>', CONJ, im('pa2s')), row('2nd pl.', CONJ, im('pa2p'))] },
+  { label: 'Future active', rows: [row('2nd / 3rd sg. <small>thou shalt / let him love</small>', CONJ, im('fa23s')), row('2nd pl.', CONJ, im('fa2p')), row('3rd pl.', CONJ, im('fa3p'))] },
+  { label: 'Present passive', rows: [row('2nd sg. <small>be loved!</small>', CONJ, im('pp2s')), row('2nd pl.', CONJ, im('pp2p'))] },
+  { label: 'Future passive', rows: [row('2nd / 3rd sg.', CONJ, im('fp23s')), row('3rd pl.', CONJ, im('fp3p'))] }], vCls(CONJ));
+
+const IX = (arr) => c => c.ps + '|' + arr[c.ci];
+const PRP = c => c.ps + '|' + ['āns', 'ēns', 'ēns', 'iēns', 'iēns'][c.ci] + ', -' + ['antis', 'entis', 'entis', 'ientis', 'ientis'][c.ci];
+const GDV = c => c.ps + '|' + ['andus', 'endus', 'endus', 'iendus', 'iendus'][c.ci] + ', -a, -um';
+const GER = c => c.ps + '|' + ['andī', 'endī', 'endī', 'iendī', 'iendī'][c.ci] + ', -ō, -um, -ō';
+R.nonfin = () => groupTable(vHeads(CONJ), [
+  { label: 'Infinitives', rows: [
+    row('Present active <small>to love</small>', CONJ, IX(['āre', 'ēre', 'ere', 'ere', 'īre'])),
+    row('Present passive <small>to be loved</small>', CONJ, IX(['ārī', 'ērī', 'ī', 'ī', 'īrī'])),
+    row('Perfect active <small>to have loved</small>', CONJ, c => c.pf + '|isse'),
+    row('Perfect passive <small>to have been loved</small>', CONJ, c => c.sp + '|us esse'),
+    row('Future active <small>to be about to love</small>', CONJ, c => c.sp + '|ūrus esse'),
+    row('Future passive <small>to be about to be loved</small>', CONJ, c => c.sp + '|um īrī')] },
+  { label: 'Participles', rows: [
+    row('Present active <small>loving</small>', CONJ, PRP),
+    row('Perfect passive <small>(having been) loved</small>', CONJ, c => c.sp + '|us, -a, -um'),
+    row('Future active <small>about to love</small>', CONJ, c => c.sp + '|ūrus, -a, -um'),
+    row('Gerundive <small>(needing) to be loved</small>', CONJ, GDV)] },
+  { label: 'Gerund & supine', rows: [
+    row('Gerund <small>of loving …</small>', CONJ, GER),
+    row('Supine <small>to love; to be loved</small>', CONJ, c => c.sp + '|um, ' + c.sp + '|ū')] }], vCls(CONJ));
+
+R.depNF = () => groupTable(vHeads(DEP), [
+  { label: 'Imperative', rows: [row('Present 2nd sg. <small>urge!</small>', DEP, IX(['āre', 'ēre', 'ere', 'ere', 'īre'])), row('Present 2nd pl.', DEP, IX(['āminī', 'ēminī', 'iminī', 'iminī', 'īminī']))] },
+  { label: 'Infinitives', rows: [
+    row('Present <small>to urge</small>', DEP, IX(['ārī', 'ērī', 'ī', 'ī', 'īrī'])),
+    row('Perfect <small>to have urged</small>', DEP, c => c.sp + '|us esse'),
+    row('Future <small>to be about to urge</small>', DEP, c => c.sp + '|ūrus esse')] },
+  { label: 'Participles', rows: [
+    row('Present <small>urging</small>', DEP, PRP),
+    row('Perfect <small>having urged</small>', DEP, c => c.sp + '|us, -a, -um'),
+    row('Future <small>about to urge</small>', DEP, c => c.sp + '|ūrus, -a, -um'),
+    row('Gerundive <small>to be urged (passive!)</small>', DEP, GDV)] },
+  { label: 'Gerund & supine', rows: [row('Gerund <small>of urging</small>', DEP, GER), row('Supine', DEP, c => c.sp + '|um, ' + c.sp + '|ū')] }], vCls(DEP));
+
+/* ---------- synopsis tabs ---------- */
+function moodTable(c, list) {
+  return groupTable(list.map(t => t[1]), [
+    { label: 'Singular', rows: [0, 1, 2].map(i => [PL[i], ...list.map(t => forms(c, t[0])[i])]) },
+    { label: 'Plural', rows: [3, 4, 5].map(i => [PL[i], ...list.map(t => forms(c, t[0])[i])]) }], list.map(() => 'k-' + c.k));
+}
+function showSyn(i) {
+  const c = CONJ[i];
+  $$('#synTabs button').forEach((b, j) => b.classList.toggle('on', i === j));
+  $('#synBody').innerHTML = `<div class="k-${c.k}"><p><b class="e">${c.pp}</b> — <i>${c.m}</i></p>` +
+    `<div class="cap"><b>Indicative active</b></div>` + moodTable(c, T.indA) +
+    `<div class="cap"><b>Indicative passive</b></div>` + moodTable(c, T.indP) +
+    `<div class="cap"><b>Subjunctive active</b></div>` + moodTable(c, T.subA) +
+    `<div class="cap"><b>Subjunctive passive</b></div>` + moodTable(c, T.subP) + '</div>';
+  applyMacrons();
+}
+
+/* ---------- irregular verbs ---------- */
+const perfA = st => ({ perf: PF.map(e => st + '|' + e), plpf: PLPF.map(e => st + '|' + e), fp: FP.map(e => st + '|' + e), sperf: SPF.map(e => st + '|' + e), splpf: SPLPF.map(e => st + '|' + e) });
+const perfP = sp => ({ perf: ppl(sp, SUM), plpf: ppl(sp, ERAM), fp: ppl(sp, ERO), sperf: ppl(sp, SIM), splpf: ppl(sp, ESSEM) });
+const pg = cols => [{ label: 'Singular', rows: [0, 1, 2].map(i => [PL[i], ...cols.map(c => c[i])]) }, { label: 'Plural', rows: [3, 4, 5].map(i => [PL[i], ...cols.map(c => c[i])]) }];
+function irrTables(v, voice = '') {
+  const p = v.ps;
+  return `<div class="cap"><b>Indicative${voice}</b></div>` +
+    groupTable(['Present', 'Imperfect', 'Future', 'Perfect', 'Pluperfect', 'Future Perfect'], pg([v.pres, v.impf, v.fut, p.perf, p.plpf, p.fp]), Array(6).fill('k-irr')) +
+    `<div class="cap"><b>Subjunctive${voice}</b></div>` +
+    groupTable(['Present', 'Imperfect', 'Perfect', 'Pluperfect'], pg([v.spres, v.simpf, p.sperf, p.splpf]), Array(4).fill('k-irr'));
+}
+const eoP = perfA('i'); eoP.perf = W('iī/īvī īstī iit iimus īstis iērunt'); eoP.splpf = W('īssem īssēs īsset īssēmus īssētis īssent');
+const IRR = {
+  sum: { v: { pres: SUM, impf: ERAM, fut: ERO, spres: SIM, simpf: ESSEM, ps: perfA('fu') }, x: [
+    ['Imperative', 'es, este · fut. estō, estōte, suntō'], ['Infinitive', 'esse · fuisse · futūrus esse (= fore)'], ['Participle', 'futūrus, -a, -um (no present participle in classical Latin)'],
+    ['Notes', 'Imperfect subjunctive also <i>forem, forēs, foret, forent</i>. Compounds: <i>absum, adsum, dēsum, intersum, praesum, supersum</i>; <i>prōsum</i> inserts <b>-d-</b> before a vowel (<i>prōdes, prōdest, prōderam</i>).']] },
+  possum: { v: { pres: W('possum potes potest possumus potestis possunt'), impf: pre('pot', ERAM), fut: pre('pot', ERO), spres: pre('pos', SIM), simpf: pre('pos', ESSEM), ps: perfA('potu') }, x: [
+    ['Infinitive', 'posse · potuisse'], ['Participle', 'potēns, -entis (adjective: “powerful”)'], ['Notes', '= <i>pot-</i> + <i>sum</i>: <b>pot-</b> before a vowel, <b>pos-</b> before <i>s</i>. No imperative, no passive.']] },
+  volo: { v: { pres: W('volō vīs vult/volt volumus vultis/voltis volunt'), impf: pre('volē', BA), fut: pre('vol', AM), spres: pre('vel', IM), simpf: pre('vell', EM), ps: perfA('volu') }, x: [
+    ['Infinitive', 'velle · voluisse'], ['Participle', 'volēns, -entis'], ['Notes', 'No imperative, no passive. Present subjunctive in <b>-im</b> (like <i>sim</i>); imperfect subjunctive from <i>velle</i>.']] },
+  nolo: { v: { pres: W('nōlō nōn_vīs nōn_vult nōlumus nōn_vultis nōlunt'), impf: pre('nōlē', BA), fut: pre('nōl', AM), spres: pre('nōl', IM), simpf: pre('nōll', EM), ps: perfA('nōlu') }, x: [
+    ['Imperative', '<b>nōlī, nōlīte</b> (+ infinitive = “don’t …!”) · fut. nōlītō, nōlītōte, nōluntō'], ['Infinitive', 'nōlle · nōluisse'], ['Participle', 'nōlēns, -entis'], ['Notes', '= <i>nē</i> + <i>volō</i>.']] },
+  malo: { v: { pres: W('mālō māvīs māvult mālumus māvultis mālunt'), impf: pre('mālē', BA), fut: pre('māl', AM), spres: pre('māl', IM), simpf: pre('māll', EM), ps: perfA('mālu') }, x: [
+    ['Infinitive', 'mālle · māluisse'], ['Notes', '= <i>magis</i> + <i>volō</i>. No imperative, no participles. Future (<i>mālam, mālēs</i>) is rare.']] },
+  eo: { v: { pres: W('eō īs it īmus ītis eunt'), impf: pre('ī', BA), fut: pre('ī', BO), spres: pre('e', SA), simpf: pre('īr', EM), ps: eoP }, x: [
+    ['Imperative', 'ī, īte · fut. ītō, ītōte, euntō'], ['Infinitive', 'īre · īsse (īvisse) · itūrus esse · (pass. īrī)'],
+    ['Participle', 'pres. <b>iēns, euntis</b> · fut. itūrus · gerundive eundum'], ['Gerund / supine', 'eundī, eundō … · itum'],
+    ['Notes', 'Stem <i>ī-</i> becomes <i>e-</i> before <i>a, o, u</i>. Impersonal passive: <i>ītur</i> “people go”. Compounds: <i>abeō, adeō, exeō, ineō, redeō, pereō, trānseō</i> (transitive compounds have a full passive: <i>trānsitur</i>).']] },
+  fio: { v: { pres: W('fīō fīs fit (fīmus) (fītis) fīunt'), impf: pre('fīē', BA), fut: pre('fī', AM), spres: pre('fī', SA), simpf: pre('fier', EM), ps: perfP('fact') }, x: [
+    ['Imperative', 'fī, fīte'], ['Infinitive', 'fierī · factus esse · factum īrī'], ['Participle', 'factus, -a, -um · gerundive faciendus'],
+    ['Notes', 'Active forms with passive meaning; serves as the present-system passive of <i>faciō</i> (<i>fit</i> “it is done / it happens”). Long <i>ī</i> except before <i>-er</i> and in <i>fit</i>.']] }
+};
+R['irr:sum'] = () => irrTables(IRR.sum.v) + kv(IRR.sum.x);
+R['irr:possum'] = () => irrTables(IRR.possum.v) + kv(IRR.possum.x);
+R['irr:volo'] = () => irrTables(IRR.volo.v) + kv(IRR.volo.x);
+R['irr:nolo'] = () => irrTables(IRR.nolo.v) + kv(IRR.nolo.x);
+R['irr:malo'] = () => irrTables(IRR.malo.v) + kv(IRR.malo.x);
+R['irr:eo'] = () => irrTables(IRR.eo.v) + kv(IRR.eo.x);
+R['irr:fio'] = () => irrTables(IRR.fio.v) + kv(IRR.fio.x);
+R['irr:fero'] = () =>
+  irrTables({ pres: W('ferō fers fert ferimus fertis ferunt'), impf: pre('ferē', BA), fut: pre('fer', AM), spres: pre('fer', SA), simpf: pre('ferr', EM), ps: perfA('tul') }, ' — active') +
+  irrTables({ pres: W('feror ferris fertur ferimur feriminī feruntur'), impf: pre('ferē', BAR), fut: pre('fer', AR), spres: pre('fer', SP), simpf: pre('ferr', ER), ps: perfP('lāt') }, ' — passive') +
+  kv([['Imperative', 'fer, ferte · fut. fertō, fertōte, feruntō · pass. ferre, feriminī'], ['Infinitive', 'ferre, ferrī · tulisse, lātus esse · lātūrus esse, lātum īrī'],
+      ['Participle', 'ferēns, -entis · lātus · lātūrus · ferendus'],
+      ['Notes', 'Irregular only where the thematic vowel is dropped (<i>fers, fert, fertis, ferre, ferrem</i>); otherwise 3rd conjugation. Compounds: <i>afferō, attulī, allātum</i>; <i>auferō, abstulī, ablātum</i>; <i>cōnferō, contulī, collātum</i>; <i>differō, distulī, dīlātum</i>; <i>efferō, extulī, ēlātum</i>; <i>īnferō, intulī, illātum</i>; <i>offerō, obtulī, oblātum</i>; <i>referō, rettulī, relātum</i>.']]);
+R.defective = () => groupTable(['Forms', 'Notes'], [
+  { label: 'Defective verbs', rows: [
+    ['ōdī, ōdisse, ōsūrus <small>hate</small>', 'ōdī, ōdistī, ōdit … · ōderam · ōderō', 'perfect forms with present meaning: <i>ōderam</i> “I hated”, <i>ōderō</i> “I shall hate”'],
+    ['meminī, meminisse <small>remember</small>', 'meminī … · memineram · meminerō', 'present meaning; imperative <b>mementō, mementōte</b>; takes gen. or acc.'],
+    ['coepī, coepisse, coeptum <small>began</small>', 'coepī … · coeperam · coeperō', 'perfect system only; present supplied by <i>incipiō</i>'],
+    ['nōvī, nōvisse <small>know</small>', 'nōvī … · nōveram', 'perfect of <i>nōscō</i> “get to know” → “know”; likewise <i>cōnsuēvī</i> “I am accustomed”'],
+    ['inquam <small>say (quoting)</small>', 'inquam, inquis, inquit · inquimus, inquitis, inquiunt', 'fut. inquiēs, inquiet; perf. inquiī; inserted into direct speech'],
+    ['āiō <small>say yes, affirm</small>', 'āiō, ais, ait · —, —, aiunt', 'impf. aiēbam …; subj. aiat, aiant'],
+    ['salvē / avē <small>hail!</small>', 'salvē, salvēte, salvēre · avē, avēte', 'greetings; <i>valē, valēte</i> “farewell”'],
+    ['quaesō <small>I beg, please</small>', 'quaesō, quaesumus', 'parenthetical']] },
+  { label: 'Impersonal verbs (3rd sg., infinitive only)', rows: [
+    ['Weather', 'pluit, ningit, tonat, fulgurat', '“it rains, snows, thunders, lightens”'],
+    ['licet, licēre, licuit', 'licet mihi īre', '“it is permitted” (+ dat. + inf.)'],
+    ['oportet, oportēre, oportuit', 'oportet mē īre', '“it is right, one ought” (+ acc. + inf.)'],
+    ['decet, placet, libet, līquet', 'placet mihi', '“it is fitting, it pleases, it is agreeable, it is clear”'],
+    ['Feelings (+ acc. of person, gen. of cause)', 'miseret, paenitet, piget, pudet, taedet', '<i>mē paenitet stultitiae</i> “I regret my folly”'],
+    ['interest, rēfert', 'meā interest', '“it concerns, it matters”'],
+    ['Impersonal passive', 'ītur, pugnātur, ventum est', '“people go”, “there is fighting”, “they came”']] }],
+  ['k-irr', 'k-irr'], 'wrap');
+
+/* ---------- render ---------- */
+$$('[data-r]').forEach(el => { const f = R[el.dataset.r]; el.innerHTML = f ? f() : `<i>missing: ${el.dataset.r}</i>`; });
+$('#synTabs').innerHTML = CONJ.map((c, i) => `<button class="k-${c.k}" style="--accent:var(--${c.k})" data-i="${i}">${c.n} · ${c.v}</button>`).join('');
+$$('#synTabs button').forEach(b => b.addEventListener('click', () => showSyn(+b.dataset.i)));
+
+/* ---------- macrons toggle ---------- */
+const orig = new Map();
+function applyMacrons() {
+  const on = $('#macrons').checked;
+  const w = document.createTreeWalker($('#main'), NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    if (on) { if (orig.has(n)) { n.nodeValue = orig.get(n); orig.delete(n); } }
+    else if (/[āēīōūȳĀĒĪŌŪ]/.test(n.nodeValue)) { orig.set(n, n.nodeValue); n.nodeValue = n.nodeValue.normalize('NFD').replace(/\u0304/g, '').normalize('NFC'); }
+  }
+}
+$('#macrons').addEventListener('change', applyMacrons);
+showSyn(0);
+
+/* ---------- expand / collapse / nav ---------- */
+$('#openAll').onclick = () => $$('main details').forEach(d => (d.open = true));
+$('#closeAll').onclick = () => $$('main details').forEach(d => (d.open = false));
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  let t = document.getElementById(a.getAttribute('href').slice(1));
+  if (t && t.tagName !== 'DETAILS' && t.nextElementSibling && t.nextElementSibling.tagName === 'DETAILS') t.nextElementSibling.open = true;
+  for (let p = t; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+});
+window.addEventListener('beforeprint', () => $$('main details').forEach(d => (d.open = true)));
+</script>
+</body>
+</html>
